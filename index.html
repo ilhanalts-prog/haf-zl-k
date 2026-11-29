@@ -1,0 +1,2832 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Mushaf-ı Şerif | Hafızlık ve Tilavet</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hafızlık" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#164232" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23164232'/%3E%3Crect x='28' y='28' width='456' height='456' rx='88' fill='none' stroke='%23b48a3e' stroke-width='14'/%3E%3Cpath d='M256 150c-38-22-94-26-142-12v220c48-14 104-10 142 14 38-24 94-28 142-14V138c-48-14-104-10-142 12z' fill='%23fcfaf4' stroke='%23b48a3e' stroke-width='12' stroke-linejoin='round'/%3E%3Cline x1='256' y1='150' x2='256' y2='372' stroke='%23b48a3e' stroke-width='10'/%3E%3Cpath d='M150 198h74M150 240h74M150 282h74M288 198h74M288 240h74M288 282h74' stroke='%23164232' stroke-width='12' stroke-linecap='round' opacity='0.75'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23164232'/%3E%3Crect x='28' y='28' width='456' height='456' rx='72' fill='none' stroke='%23b48a3e' stroke-width='14'/%3E%3Cpath d='M256 150c-38-22-94-26-142-12v220c48-14 104-10 142 14 38-24 94-28 142-14V138c-48-14-104-10-142 12z' fill='%23fcfaf4' stroke='%23b48a3e' stroke-width='12' stroke-linejoin='round'/%3E%3Cline x1='256' y1='150' x2='256' y2='372' stroke='%23b48a3e' stroke-width='10'/%3E%3Cpath d='M150 198h74M150 240h74M150 282h74M288 198h74M288 240h74M288 282h74' stroke='%23164232' stroke-width='12' stroke-linecap='round' opacity='0.75'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #ece7dc;
+      --paper: #fcfaf4;
+      --gold: #b48a3e;
+      --gold-light: #f6efe0;
+      --emerald: #164232;
+      --emerald-soft: #e6f0ec;
+      --text-main: #1a1815;
+      --text-muted: #6e675f;
+      --hidden-box: #e5dec9;
+      --hidden-hover: #dad0b6;
+      --err: #dc2626;
+      --err-bg: #fee2e2;
+      --skip: #b45309;
+      --skip-bg: #fef3c7;
+      --finder-bg: #e0f2fe;
+      --finder-text: #0369a1;
+      --ai-accent: #4f46e5;
+      --ai-soft: #eef2ff;
+      --reciter-hl: #a5f3fc;
+      --user-hl: #fef08a;
+      --open-verified-bg: #dcfce7;
+      --shadow-soft: 0 10px 30px -5px rgba(26, 24, 21, 0.08);
+      --quran-font-size: 31px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    button, select, input { touch-action: manipulation; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      transition: background-color 0.25s ease;
+    }
+
+    body.compact-view .mushaf-container,
+    body.compact-view .status-strip,
+    body.compact-view .header-inner { max-width: 640px; }
+    body.compact-view .quran-text { font-size: calc(var(--quran-font-size) - 6px); line-height: 2.2; }
+
+    .env-banner {
+      width: calc(100% - 20px);
+      max-width: 912px;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      color: #92400e;
+      font-size: 12.5px;
+      line-height: 1.45;
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .env-banner.show { display: flex; }
+    .env-banner-close { background: transparent; border: none; color: #92400e; font-weight: 700; font-size: 15px; cursor: pointer; padding: 0 4px; flex-shrink: 0; }
+
+    .header-bar {
+      width: 100%;
+      background: rgba(252, 250, 244, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(180, 138, 62, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .header-inner {
+      width: 100%;
+      max-width: 940px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: max-width 0.25s ease;
+    }
+
+    .header-left-group { display: flex; align-items: center; gap: 10px; }
+
+    .window-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 9px;
+      background: rgba(229, 222, 201, 0.55);
+      border: 1px solid rgba(180, 138, 62, 0.28);
+      border-radius: 20px;
+    }
+
+    .win-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 0.5px solid rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1;
+      color: transparent;
+      transition: transform 0.14s ease, color 0.14s ease;
+      padding: 0;
+    }
+    .window-controls:hover .win-dot, .win-dot:focus-visible { color: rgba(0, 0, 0, 0.65); }
+    .win-dot:active { transform: scale(0.88); }
+    .win-dot.close { background: #ff5f56; }
+    .win-dot.minimize { background: #ffbd2e; }
+    .win-dot.maximize { background: #27c93f; }
+
+    .hamburger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid rgba(180, 138, 62, 0.4);
+      padding: 7px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      color: var(--emerald);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      transition: all 0.15s ease;
+    }
+    .hamburger-btn:hover { background: var(--emerald-soft); }
+    .hamburger-btn:active { transform: scale(0.96); }
+
+    .hamburger-lines { display: flex; flex-direction: column; justify-content: space-between; width: 18px; height: 13px; }
+    .hamburger-lines span { display: block; height: 2.2px; width: 100%; background-color: var(--emerald); border-radius: 2px; }
+
+    .header-right-group { display: flex; align-items: center; gap: 7px; }
+
+    .location-corner-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--emerald);
+      color: #fff;
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(22, 66, 50, 0.2);
+      white-space: nowrap;
+    }
+    .location-corner-badge .sep { color: var(--gold); font-weight: 400; }
+
+    .nav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid rgba(180, 138, 62, 0.4);
+      background: #fff;
+      color: var(--emerald);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--emerald-soft); }
+    .nav-btn:active { transform: scale(0.95); }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(26, 24, 21, 0.45);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 330px;
+      max-width: 88vw;
+      background: var(--paper);
+      border-right: 1px solid rgba(180, 138, 62, 0.35);
+      box-shadow: 10px 0 35px rgba(0, 0, 0, 0.15);
+      z-index: 100;
+      transform: translateX(-105%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .side-drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(180, 138, 62, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--gold-light);
+    }
+    .drawer-title { font-size: 15px; font-weight: 700; color: var(--emerald); display: flex; align-items: center; gap: 8px; }
+    .drawer-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(180, 138, 62, 0.35);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drawer-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+    .drawer-section { display: flex; flex-direction: column; gap: 8px; }
+    .drawer-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--gold); }
+    .drawer-row { display: flex; gap: 8px; align-items: center; }
+
+    .control-select, .page-num-input, .api-input {
+      height: 40px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(180, 138, 62, 0.4);
+      background: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+      width: 100%;
+    }
+    .page-num-input { width: 82px; text-align: center; flex-shrink: 0; }
+
+    .ai-config-card {
+      background: var(--ai-soft);
+      border: 1px solid rgba(79, 70, 229, 0.28);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .ai-config-hint { font-size: 11.5px; color: #3730a3; line-height: 1.45; }
+    .ai-key-status { font-size: 11.5px; font-weight: 600; color: var(--emerald); line-height: 1.4; word-break: break-word; }
+    .ai-key-status.warn { color: var(--err); }
+
+    .eye-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      border: 1px solid rgba(180, 138, 62, 0.4);
+      background: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 15px;
+    }
+
+    .segmented-control { display: flex; background: #e5dec9; padding: 3px; border-radius: 10px; gap: 3px; }
+    .seg-btn {
+      flex: 1;
+      padding: 9px 6px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+    .seg-btn.active { background: #fff; color: var(--emerald); box-shadow: 0 2px 5px rgba(0,0,0,0.06); }
+    .seg-btn.active.ai-active { color: var(--ai-accent); }
+
+    .drawer-action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .drawer-btn {
+      padding: 11px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(26, 24, 21, 0.14);
+      background: #fff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .drawer-btn:hover { background: var(--emerald-soft); border-color: var(--emerald); }
+    .drawer-btn:active { transform: scale(0.97); }
+    .drawer-btn.ai-save-btn { background: var(--ai-accent); color: #fff; border-color: var(--ai-accent); }
+    .drawer-btn.ai-save-btn:hover { background: #4338ca; }
+    .drawer-btn.loop-on { background: var(--skip-bg); color: var(--skip); border-color: #f59e0b; }
+    .drawer-btn.auto-on { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald); font-weight: 700; }
+    .drawer-btn.speed-btn { background: var(--gold-light); color: var(--emerald); border-color: rgba(180, 138, 62, 0.45); font-weight: 700; }
+
+    .status-strip {
+      width: calc(100% - 20px);
+      max-width: 912px;
+      padding: 8px 14px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      border-radius: 10px;
+      color: var(--text-muted);
+      transition: all 0.25s ease;
+    }
+    .status-strip.info { background: rgba(255,255,255,0.68); }
+    .status-strip.ok { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(22, 66, 50, 0.15); }
+    .status-strip.warn { background: var(--skip-bg); color: var(--skip); border: 1px solid rgba(180, 83, 9, 0.2); }
+    .status-strip.err { background: var(--err-bg); color: var(--err); border: 1px solid rgba(220, 38, 38, 0.3); font-weight: 600; }
+    .status-strip.find { background: var(--finder-bg); color: var(--finder-text); border: 1px solid rgba(3, 105, 161, 0.25); }
+    .status-strip.ai { background: var(--ai-soft); color: var(--ai-accent); border: 1px solid rgba(79, 70, 229, 0.28); font-weight: 600; }
+
+    .status-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .mic-meter-wrap { display: none; align-items: center; gap: 5px; }
+    .mic-meter-wrap.active { display: flex; }
+    .mic-meter-bar { width: 34px; height: 7px; background: rgba(0,0,0,0.1); border-radius: 4px; overflow: hidden; }
+    .mic-meter-fill { height: 100%; width: 0%; background: #16a34a; transition: width 0.08s linear, background-color 0.1s ease; }
+    .mic-meter-fill.speaking { background: #dc2626; }
+
+    .badge-progress {
+      background: rgba(22, 66, 50, 0.1);
+      color: var(--emerald);
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .mushaf-container {
+      width: 100%;
+      max-width: 940px;
+      padding: 10px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      transition: max-width 0.25s ease;
+    }
+
+    .mushaf-sheet {
+      background: var(--paper);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(180, 138, 62, 0.4);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease;
+    }
+
+    .mushaf-sheet.shake-err { animation: gentle-shake 0.32s ease; border-color: var(--err); }
+    @keyframes gentle-shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    .mushaf-inner-border {
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 18px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      background-image: radial-gradient(rgba(180, 138, 62, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    .sheet-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(180, 138, 62, 0.3);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .quran-text {
+      direction: rtl;
+      text-align: justify;
+      text-align-last: center;
+      font-family: 'Amiri Quran', 'Amiri', serif;
+      font-size: var(--quran-font-size);
+      line-height: 2.45;
+      user-select: none;
+      -webkit-user-select: none;
+      color: var(--text-main);
+      transition: font-size 0.2s ease;
+    }
+
+    .retry-box {
+      direction: ltr;
+      text-align: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      padding: 36px 14px;
+      color: var(--err);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .retry-btn {
+      margin-top: 12px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: none;
+      background: var(--emerald);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .surah-header-box {
+      margin: 14px 0 10px 0;
+      padding: 8px 16px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+      border-top: 1.5px solid var(--gold);
+      border-bottom: 1.5px solid var(--gold);
+      text-align: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .bismillah-line { text-align: center; font-size: 25px; color: var(--text-main); margin: 4px 0 12px 0; }
+    .waqf-mark { display: inline-block; color: var(--gold); margin: 0 2px; font-size: 26px; pointer-events: none; }
+
+    .word {
+      display: inline-block;
+      padding: 0 5px;
+      margin: 2px 1.5px;
+      border-radius: 6px;
+      transition: background-color 0.2s ease, color 0.2s ease, outline 0.2s ease;
+      cursor: pointer;
+    }
+    .word.hidden { background-color: var(--hidden-box); color: transparent; box-shadow: inset 0 -2px 0 rgba(180, 138, 62, 0.35); }
+    .word.hidden:hover { background-color: var(--hidden-hover); }
+    .word.open-pending { color: var(--text-main); background-color: transparent; }
+    .word.revealed { color: var(--text-main); background-color: transparent; }
+    .word.revealed.open-verified { background-color: var(--open-verified-bg); color: var(--emerald); }
+
+    .word.reciter-active { background-color: var(--reciter-hl) !important; }
+    .word.user-active { background-color: var(--user-hl) !important; }
+
+    .word.hidden.reciter-active, .word.hidden.user-active {
+      color: transparent !important;
+      box-shadow: inset 0 -2px 0 rgba(22, 66, 50, 0.28);
+    }
+    .word.open-pending.reciter-active, .word.open-pending.user-active,
+    .word.revealed.reciter-active, .word.revealed.user-active { color: #0f172a !important; }
+    .word.revealed.open-verified.user-active { background-color: #bbf7d0 !important; color: var(--emerald) !important; }
+
+    .word.current { outline: 2.5px solid var(--emerald); font-weight: 700; }
+    .word.error { background-color: var(--err-bg) !important; color: var(--err) !important; outline: 2px solid var(--err) !important; font-weight: 700; }
+
+    .ayah-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Amiri', serif;
+      font-size: 19px;
+      color: var(--gold);
+      margin: 0 4px;
+      padding: 2px 7px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ayah-badge:hover { background-color: var(--gold-light); color: var(--emerald); transform: scale(1.1); }
+    .ayah-badge.active-ayah { background-color: var(--emerald); color: #fff; transform: scale(1.06); }
+
+    .sheet-bottom-meta { margin-top: 18px; padding-top: 10px; border-top: 1px solid rgba(180, 138, 62, 0.3); display: flex; justify-content: center; align-items: center; }
+    .page-pill { background: var(--gold-light); border: 1px solid rgba(180, 138, 62, 0.4); color: var(--emerald); font-weight: 700; font-size: 13px; padding: 3px 16px; border-radius: 20px; }
+
+    .ai-report-card {
+      margin-top: 10px;
+      background: #fff;
+      border: 1.5px solid rgba(79, 70, 229, 0.3);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ai-report-card.show { display: flex; }
+    .ai-report-card.has-errors { border-color: rgba(220, 38, 38, 0.45); background: #fffafa; }
+    .ai-report-card.all-ok { border-color: rgba(22, 66, 50, 0.35); background: #f2fbf6; }
+    .ai-report-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; }
+    .ai-report-close { background: transparent; border: none; font-size: 15px; cursor: pointer; color: var(--text-muted); padding: 0 4px; }
+    .ai-err-list { display: flex; flex-direction: column; gap: 6px; }
+    .ai-err-item { background: #fff; border: 1px solid rgba(220, 38, 38, 0.22); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.5; }
+    .ai-err-ar { font-family: 'Amiri Quran', 'Amiri', serif; font-size: 21px; color: var(--err); font-weight: 700; margin: 0 4px; }
+    .ai-err-ok-ar { font-family: 'Amiri Quran', 'Amiri', serif; font-size: 21px; color: var(--emerald); font-weight: 700; margin: 0 4px; }
+
+    .transcript-bar {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      min-height: 28px;
+      padding: 6px 12px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(180, 138, 62, 0.2);
+      border-radius: 8px;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+    .transcript-ar {
+      font-family: 'Amiri Quran', 'Amiri', serif;
+      font-size: 20px;
+      color: var(--text-main);
+      margin: 0 4px;
+    }
+
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(252, 250, 244, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(180, 138, 62, 0.3);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      z-index: 60;
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+    }
+
+    .dock-inner { width: 100%; max-width: 680px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .dock-btn {
+      flex: 1;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid rgba(26, 24, 21, 0.14);
+      background: #fff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      padding: 0 10px;
+    }
+    .dock-btn:active { transform: scale(0.97); }
+    .dock-btn.mic-primary { flex: 1.45; background: var(--emerald); color: #fff; border-color: var(--emerald); }
+    .dock-btn.mic-primary.ai-mode { background: var(--ai-accent); border-color: var(--ai-accent); }
+    .dock-btn.mic-primary.listening { background: var(--err); border-color: var(--err); animation: pulse-ring 1.5s infinite; }
+    .dock-btn.check-now-btn {
+      display: none;
+      flex: 1.1;
+      background: #f59e0b;
+      color: #fff;
+      border-color: #d97706;
+    }
+    .dock-btn.check-now-btn.show { display: flex; }
+    .dock-btn.finder-btn { background: var(--finder-bg); color: var(--finder-text); border-color: rgba(3, 105, 161, 0.3); }
+    .dock-btn.finder-btn.finding { background: #0284c7; color: #fff; animation: pulse-blue 1.5s infinite; }
+    .dock-btn.audio-playing { background: #0f766e; color: #fff; border-color: #0f766e; }
+
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    @keyframes pulse-blue {
+      0% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(2, 132, 199, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0); }
+    }
+
+    @media (max-width: 768px) {
+      .window-controls { display: none; }
+      .hamburger-btn { padding: 8px 11px; }
+      .mushaf-container { padding: 8px 8px; }
+      .mushaf-sheet { padding: 8px; border-radius: 12px; }
+      .mushaf-inner-border { padding: 14px 12px; }
+      .quran-text { font-size: calc(var(--quran-font-size) - 5px); line-height: 2.32; }
+      .dock-btn { font-size: 11.5px; padding: 0 6px; height: 46px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Soldan Açılan Ayarlar Çekmecesi -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+  <aside class="side-drawer" id="sideDrawer" aria-label="Ayarlar ve Kontroller">
+    <div class="drawer-header">
+      <div class="drawer-title"><span>⚙️</span><span>Ayarlar & Kişiselleştirme</span></div>
+      <button class="drawer-close-btn" onclick="closeDrawer()" title="Menüyü Kapat">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <span class="drawer-label">Ses Kontrol Motoru</span>
+        <div class="segmented-control">
+          <button class="seg-btn" id="engine-browser" onclick="setCheckEngine('browser')">⚡ Hızlı (Tarayıcı)</button>
+          <button class="seg-btn active ai-active" id="engine-gemini" onclick="setCheckEngine('gemini')">🧠 Canlı Hareke (AI)</button>
+        </div>
+
+        <div class="ai-config-card" id="geminiConfigCard">
+          <div class="ai-config-hint">
+            <strong>Fonetik Hareke & İrab Denetimi:</strong> Okuduğunuz her ayetten sonra ~1 sn nefes verdiğinizde (veya "⚡ Kontrol Et"e bastığınızda) Gemini sesinizi fonetik olarak inceleyip hareke hatasını kırmızı yakar.
+          </div>
+          <div class="drawer-row">
+            <input type="password" id="geminiKeyInput" class="api-input" placeholder="Google AI Studio API Anahtarı (AIza... veya AQ.)" autocomplete="off" />
+            <button type="button" class="eye-btn" onclick="toggleKeyVisibility()" title="Göster/Gizle">👁️</button>
+          </div>
+          <select id="geminiModelSelect" class="control-select" onchange="savePreferences()" title="Gemini Modeli">
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+          </select>
+          <button type="button" class="drawer-btn ai-save-btn" id="saveKeyBtn" onclick="saveAndTestGeminiKey()">
+            <span>🔑</span><span>Anahtarı Kaydet & Modelleri Test Et</span>
+          </button>
+          <div class="ai-key-status" id="aiKeyStatus"></div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <span class="drawer-label">Sayfa Görünüm Modu</span>
+        <div class="segmented-control">
+          <button class="seg-btn active" id="mode-hidden" onclick="setMode('hidden')">Tam Gizli</button>
+          <button class="seg-btn" id="mode-rabita" onclick="setMode('rabita')">Rabıta</button>
+          <button class="seg-btn" id="mode-open" onclick="setMode('open')">Açık Sayfa</button>
+        </div>
+      </div>
+
+      <div class="drawer-section" id="browserSensSection">
+        <span class="drawer-label">Tarayıcı Takip Hassasiyeti</span>
+        <div class="segmented-control">
+          <button class="seg-btn active" id="sens-smooth" onclick="setSensitivity('smooth')">Akıcı (Önerilen)</button>
+          <button class="seg-btn" id="sens-strict" onclick="setSensitivity('strict')">Sıkı (Hafızlık)</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <span class="drawer-label">Cüz ve Sayfa Konumu</span>
+        <div class="drawer-row">
+          <select id="juzSelect" class="control-select" onchange="goToJuz(this.value)" title="Cüz Seç"></select>
+          <input type="number" id="pageInput" class="page-num-input" min="1" max="604" value="1" onchange="loadPage(this.value, false, null, [], isAnyListening())" title="Sayfa Numarası" />
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <span class="drawer-label">Makam ve Kari Seçimi</span>
+        <select id="reciterSelect" class="control-select" onchange="onReciterChange()" title="Makam ve Kari Seçin">
+          <optgroup label="Rast Makamı (Ana Tilavet Makamı)">
+            <option value="Husary_128kbps|ar.husary">Rast (Tahkik / Hafızlık) — El-Husarî</option>
+            <option value="Husary_Muallim_128kbps|ar.husarymujawwad">Rast (Muallim / Talim) — El-Husarî</option>
+            <option value="Mustafa_Ismail_48kbps|ar.husary">Rast (Klasik Mısır Tavrı) — Mustafa İsmail</option>
+            <option value="mahmoud_ali_al_banna_32kbps|ar.husary">Rast (Ağır / Vakarlı) — Mahmûd Ali el-Bennâ</option>
+            <option value="Abdurrahmaan_As-Sudais_192kbps|ar.abdurrahmaansudais">Rast (Hadr / Akıcı) — Es-Südeys</option>
+          </optgroup>
+          <optgroup label="Diğer Seçkin Makamlar ve Kariler">
+            <option value="Minshawy_Murattal_128kbps|ar.minshawi">Beyâtî (Hüzünlü / Mürettep) — El-Minşâvî</option>
+            <option value="Abdul_Basit_Murattal_192kbps|ar.abdulsamad">Sabâ / Klasik — Abdülbâsıt Abdüssamed</option>
+            <option value="Muhammad_Ayyoub_128kbps|ar.muhammadayyoub">Hicaz / Medine Tavrı — Muhammed Eyyûb</option>
+            <option value="Alafasy_128kbps|ar.alafasy">Nihâvend (Tedvir) — Mişari Râşid el-Afâsî</option>
+            <option value="MaherAlMuaiqly128kbps|ar.mahermuaiqly">Nihâvend / Rast — Mahir el-Muaykli</option>
+            <option value="Saood_ash-Shuraym_128kbps|ar.saoodshuraym">Rast / Hadr — Suûd eş-Şureym</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="drawer-section">
+        <span class="drawer-label">Tilavet Hızı & Otomatik Geçiş</span>
+        <div class="drawer-action-grid">
+          <button class="drawer-btn speed-btn" id="speedBtn" onclick="cyclePlaybackSpeed()">
+            <span>⚡</span><span id="speedLabel">Hız: 1.0x</span>
+          </button>
+          <button class="drawer-btn auto-on" id="autoNextBtn" onclick="toggleAutoNextPage()">
+            <span>⏭️</span><span id="autoNextLabel">Oto-Geçiş: Açık</span>
+          </button>
+          <button class="drawer-btn" style="grid-column: span 2;" id="loopBtn" onclick="toggleSingleLoop()">
+            <span>🔁</span><span id="loopLabel">Tek Ayet Tekrarı: Kapalı</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <span class="drawer-label">Mushaf Yazı Boyutu</span>
+        <div class="drawer-action-grid">
+          <button class="drawer-btn" onclick="changeFontSize(-2)"><span>A−</span><span>Küçült</span></button>
+          <button class="drawer-btn" onclick="changeFontSize(2)"><span>A+</span><span>Büyüt</span></button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <span class="drawer-label">Ezber Yardımcıları</span>
+        <div class="drawer-action-grid">
+          <button class="drawer-btn" onclick="giveHint(); closeDrawer();"><span>👁️</span><span>İpucu Ver</span></button>
+          <button class="drawer-btn" onclick="repeatMistakes(); closeDrawer();"><span>🎯</span><span>Hataları Tekrarla</span></button>
+          <button class="drawer-btn" style="grid-column: span 2;" onclick="resetPage(); closeDrawer();"><span>↺</span><span>Sayfayı Sıfırla</span></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Üst Navigasyon -->
+  <header class="header-bar">
+    <div class="header-inner">
+      <div class="header-left-group">
+        <div class="window-controls" aria-label="Pencere Kontrolleri">
+          <button class="win-dot close" onclick="windowCloseAction()" title="Kapat" aria-label="Kapat">×</button>
+          <button class="win-dot minimize" onclick="windowMinimizeAction()" title="Küçült / Kompakt" aria-label="Küçült">−</button>
+          <button class="win-dot maximize" onclick="windowMaximizeAction()" title="Tam Ekran" aria-label="Tam Ekran">⤢</button>
+        </div>
+
+        <button class="hamburger-btn" onclick="openDrawer()" aria-label="Menüyü Aç">
+          <div class="hamburger-lines"><span></span><span></span><span></span></div>
+          <span>Menü</span>
+        </button>
+      </div>
+
+      <div class="header-right-group">
+        <div class="location-corner-badge" id="cornerBadge">
+          <span id="cornerJuz">1. Cüz</span><span class="sep">|</span><span id="cornerPage">Sayfa 1</span>
+        </div>
+        <button class="nav-btn" onclick="changePage(-1)" title="Önceki Sayfa">◀</button>
+        <button class="nav-btn" onclick="changePage(1)" title="Sonraki Sayfa">▶</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="env-banner" id="envBanner">
+    <div id="envBannerText"></div>
+    <button class="env-banner-close" onclick="document.getElementById('envBanner').classList.remove('show')" aria-label="Kapat">✕</button>
+  </div>
+
+  <!-- Durum ve İlerleme Şeridi -->
+  <div class="status-strip info" id="alertBar">
+    <span id="statusText">Mushaf hazırlanıyor...</span>
+    <div class="status-right">
+      <div class="mic-meter-wrap" id="micMeterWrap" title="Canlı Mikrofon Ses Seviyesi">
+        <div class="mic-meter-bar"><div class="mic-meter-fill" id="micMeterFill"></div></div>
+      </div>
+      <span class="badge-progress" id="progressText">0 / 0</span>
+    </div>
+  </div>
+
+  <!-- Mushaf Sayfa Gövdesi -->
+  <main class="mushaf-container">
+    <div class="mushaf-sheet" id="mushafSheet">
+      <div class="mushaf-inner-border">
+        <div class="sheet-top-meta">
+          <span id="juzTitle">1. Cüz  •  Sayfa 1</span>
+          <span id="surahTitle">Yükleniyor...</span>
+        </div>
+
+        <div class="quran-text" id="quranContainer"></div>
+
+        <div class="sheet-bottom-meta">
+          <span class="page-pill" id="pageFooter">1. Cüz — Sayfa 1</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Anlık Hareke & İrab Düzeltme Kartı -->
+    <section class="ai-report-card" id="aiReportCard" aria-live="polite">
+      <div class="ai-report-head">
+        <span id="aiReportTitle">🧠 Anlık Hareke & İrab Kontrolü</span>
+        <button class="ai-report-close" onclick="hideAiReport()" aria-label="Raporu Kapat">✕</button>
+      </div>
+      <div class="ai-err-list" id="aiReportList"></div>
+    </section>
+
+    <div class="transcript-bar" id="transcriptBox">AI Durumu: Hazır.</div>
+  </main>
+
+  <!-- Alt Kontrol Paneli -->
+  <nav class="bottom-dock">
+    <div class="dock-inner">
+      <button class="dock-btn mic-primary ai-mode" id="micBtn" onclick="toggleMic()">
+        <span id="micIcon">🎙️</span>
+        <span id="micLabel">Dinlet (Canlı AI)</span>
+      </button>
+      <button class="dock-btn check-now-btn" id="checkNowBtn" onclick="manualFlushGeminiNow()" title="Nefes beklemeden az önce okuduğunuzu anında kontrol eder">
+        <span>⚡</span><span>Kontrol Et</span>
+      </button>
+      <button class="dock-btn finder-btn" id="finderBtn" onclick="toggleAutoPageFinder()">
+        <span>🔍</span><span id="finderLabel">Sayfayı Bul</span>
+      </button>
+      <button class="dock-btn" id="audioBtn" onclick="toggleFullPageRecitation()">
+        <span>🔊</span><span id="audioLabel">Dinle</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const SURAH_NAMES_AR = [
+      "", "سُورَةُ الْفَاتِحَةِ", "سُورَةُ الْبَقَرَةِ", "سُورَةُ آلِ عِمْرَانَ", "سُورَةُ النِّسَاءِ", "سُورَةُ الْمَائِدَةِ",
+      "سُورَةُ الْأَنْعَامِ", "سُورَةُ الْأَعْرَافِ", "سُورَةُ الْأَنْفَالِ", "سُورَةُ التَّوْبَةِ", "سُورَةُ يُونُسَ",
+      "سُورَةُ هُودٍ", "سُورَةُ يُوسُفَ", "سُورَةُ الرَّعْدِ", "سُورَةُ إِبْرَاهِيمَ", "سُورَةُ الْحِجْرِ",
+      "سُورَةُ النَّحْلِ", "سُورَةُ الْإِسْرَاءِ", "سُورَةُ الْكَهْفِ", "سُورَةُ مَرْيَمَ", "سُورَةُ طه",
+      "سُورَةُ الْأَنْبِيَاءِ", "سُورَةُ الْحَجِّ", "سُورَةُ الْمُؤْمِنُونَ", "سُورَةُ النُّورِ", "سُورَةُ الْفُرْقَانِ",
+      "سُورَةُ الشُّعَرَاءِ", "سُورَةُ النَّمْلِ", "سُورَةُ الْقَصَصِ", "سُورَةُ الْعَنْكَبُوتِ", "سُورَةُ الرُّومِ",
+      "سُورَةُ لُقْمَانَ", "سُورَةُ السَّجْدَةِ", "سُورَةُ الْأَحْزَابِ", "سُورَةُ سَبَإٍ", "سُورَةُ فَاطِرٍ",
+      "سُورَةُ يس", "سُورَةُ الصَّافَّاتِ", "سُورَةُ ص", "سُورَةُ الزُّمَرِ", "سُورَةُ غَافِرٍ",
+      "سُورَةُ فُصِّلَتْ", "سُورَةُ الشُّورَىٰ", "سُورَةُ الزُّخْرُفِ", "سُورَةُ الدُّخَانِ", "سُورَةُ الْجَاثِيَةِ",
+      "سُورَةُ الْأَحْقَافِ", "سُورَةُ مُحَمَّدٍ", "سُورَةُ الْفَتْحِ", "سُورَةُ الْحُجُرَاتِ", "سُورَةُ ق",
+      "سُورَةُ الذَّارِيَاتِ", "سُورَةُ الطُّورِ", "سُورَةُ النَّجْمِ", "سُورَةُ الْقَمَرِ", "سُورَةُ الرَّحْمَٰنِ",
+      "سُورَةُ الْوَاقِعَةِ", "سُورَةُ الْحَدِيدِ", "سُورَةُ الْمُجَادَلَةِ", "سُورَةُ الْحَشْرِ", "سُورَةُ الْمُمْتَحَنَةِ",
+      "سُورَةُ الصَّفِّ", "سُورَةُ الْجُمُعَةِ", "سُورَةُ الْمُنَافِقُونَ", "سُورَةُ التَّغَابُنِ", "سُورَةُ الطَّلَاقِ",
+      "سُورَةُ التَّحْرِيمِ", "سُورَةُ الْمُلْكِ", "سُورَةُ الْقَلَمِ", "سُورَةُ الْحَاقَّةِ", "سُورَةُ الْمَعَارِجِ",
+      "سُورَةُ نُوحٍ", "سُورَةُ الْجِنِّ", "سُورَةُ الْمُزَّمِّلِ", "سُورَةُ الْمُدَّثِّرِ", "سُورَةُ الْقِيَامَةِ",
+      "سُورَةُ الْإِنْسَانِ", "سُورَةُ الْمُرْسَلَاتِ", "سُورَةُ النَّبَإِ", "سُورَةُ النَّازِعَاتِ", "سُورَةُ عَبَسَ",
+      "سُورَةُ التَّكْوِيرِ", "سُورَةُ الْإِنْفِطَارِ", "سُورَةُ الْمُطَفِّفِينَ", "سُورَةُ الْإِنْشِقَاقِ", "سُورَةُ الْبُرُوجِ",
+      "سُورَةُ الطَّارِقِ", "سُورَةُ الْأَعْلَىٰ", "سُورَةُ الْغَاشِيَةِ", "سُورَةُ الْفَجْرِ", "سُورَةُ الْبَلَدِ",
+      "سُورَةُ الشَّمْسِ", "سُورَةُ اللَّيْلِ", "سُورَةُ الضُّحَىٰ", "سُورَةُ الشَّرْحِ", "سُورَةُ التِّينِ",
+      "سُورَةُ الْعَلَقِ", "سُورَةُ الْقَدْرِ", "سُورَةُ الْبَيِّنَةِ", "سُورَةُ الزَّلْزَلَةِ", "سُورَةُ الْعَادِيَاتِ",
+      "سُورَةُ الْقَارِعَةِ", "سُورَةُ التَّكَاثُرِ", "سُورَةُ الْعَصْرِ", "سُورَةُ الْهُمَزَةِ", "سُورَةُ الْفِيلِ",
+      "سُورَةُ قُرَيْشٍ", "سُورَةُ الْمَاعُونِ", "سُورَةُ الْكَوْثَرِ", "سُورَةُ الْكَافِرُونَ", "سُورَةُ النَّصْرِ",
+      "سُورَةُ الْمَسَدِ", "سُورَةُ الْإِخْلَاصِ", "سُورَةُ الْفَلَقِ", "سُورَةُ النَّاسِ"
+    ];
+
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const isAndroid = /Android/i.test(ua);
+    const isMobile = isIOS || isAndroid;
+
+    function getEnvironmentState() {
+      const proto = window.location.protocol;
+      const isLocalFile = (proto === 'file:' || proto === 'content:' || proto === 'about:');
+      const isInAppBrowser = /WhatsApp|FBAN|FBAV|Instagram|Line|MicroMessenger/i.test(ua);
+      const insecureMobile = isMobile && (isLocalFile || !window.isSecureContext || isInAppBrowser);
+      return { isLocalFile: isLocalFile, isInAppBrowser: isInAppBrowser, insecureMobile: insecureMobile };
+    }
+
+    let currentPage = 1;
+    let currentMode = 'hidden';
+    let checkEngine = 'gemini';
+    let sensitivityMode = 'smooth';
+    let wordsData = [];
+    let pageAyahs = [];
+    let currentIndex = 0;
+    let loadRequestId = 0;
+
+    let isListeningBrowser = false;
+    let isFindingPage = false;
+    let recognition = null;
+    let finderRecognition = null;
+    let searchTimeout = null;
+    let restartTimer = null;
+    let activeResultIdx = -1;
+    let consumedWordIdx = 0;
+    let lastErrorSignature = '';
+
+    let isGeminiLiveActive = false;
+    let mediaStream = null;
+    let mediaRecorder = null;
+    let vadAudioCtx = null;
+    let vadAnalyser = null;
+    let vadInterval = null;
+    let selectedMimeType = '';
+    let segmentStartTime = 0;
+    let segmentStartWordIdx = 0;
+    let hasSpeechInSegment = false;
+    let lastSpeechTime = 0;
+    let isFlushingSegment = false;
+    let pendingAiChecks = 0;
+    let activeAbortControllers = [];
+
+    let autoNextPage = true;
+    let isTransitioningPage = false;
+    let mismatchBuffer = [];
+    let isAutoSwitchingPage = false;
+
+    const audioPlayer = new Audio();
+    audioPlayer.playsInline = true;
+    const cachePreloader = new Audio();
+    cachePreloader.preload = 'auto';
+
+    let isPlayingAudio = false;
+    let isFromAyahPlay = false;
+    let loopSingleAyah = false;
+    let currentAudioAyahIdx = 0;
+
+    const speedLevels = [0.75, 0.9, 1.0, 1.25, 1.5];
+    let currentSpeedIdx = 2;
+    let currentFontSize = 31;
+
+    function isAnyListening() { return isListeningBrowser || isGeminiLiveActive; }
+    function safeSetItem(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function safeGetItem(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+    function isInFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    function exitFullscreenSafe() {
+      if (document.exitFullscreen) return document.exitFullscreen().catch(function(){});
+      if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      return Promise.resolve();
+    }
+    function enterFullscreenSafe() {
+      const el = document.documentElement;
+      if (el.requestFullscreen) return el.requestFullscreen().catch(function(){ setAlert('Tam ekrana geçilemedi.', 'warn'); });
+      if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      return Promise.resolve();
+    }
+    function windowCloseAction() {
+      stopAllAudioAndMic();
+      if (isInFullscreen()) exitFullscreenSafe();
+      window.close();
+      setTimeout(function() { setAlert('Ses ve mikrofon durduruldu. Pencereyi kapatmak için Command (⌘) + W kullanabilirsiniz.', 'info'); }, 180);
+    }
+    function windowMinimizeAction() {
+      if (isInFullscreen()) { exitFullscreenSafe(); setAlert('Tam ekrandan çıkıldı.', 'info'); return; }
+      document.body.classList.toggle('compact-view');
+      setAlert(document.body.classList.contains('compact-view') ? 'Kompakt görünüm açıldı.' : 'Normal sayfa genişliğine dönüldü.', 'info');
+    }
+    function windowMaximizeAction() {
+      document.body.classList.remove('compact-view');
+      if (isInFullscreen()) { exitFullscreenSafe(); setAlert('Tam ekrandan çıkıldı.', 'info'); }
+      else { enterFullscreenSafe(); setAlert('Tam ekran görünümü açıldı.', 'ok'); }
+    }
+
+    function changeFontSize(delta) {
+      currentFontSize = Math.max(22, Math.min(46, currentFontSize + delta));
+      document.documentElement.style.setProperty('--quran-font-size', currentFontSize + 'px');
+      savePreferences();
+      setAlert('Mushaf yazı boyutu güncellendi (' + currentFontSize + 'px).', 'info');
+    }
+
+    function openDrawer() {
+      document.getElementById('sideDrawer').classList.add('open');
+      document.getElementById('drawerBackdrop').classList.add('open');
+    }
+    function closeDrawer() {
+      document.getElementById('sideDrawer').classList.remove('open');
+      document.getElementById('drawerBackdrop').classList.remove('open');
+    }
+
+    const juzStartPages = [
+      1, 22, 42, 62, 82, 102, 121, 142, 162, 182,
+      201, 222, 242, 262, 282, 302, 322, 342, 362, 382,
+      402, 422, 442, 462, 482, 502, 522, 542, 562, 582
+    ];
+
+    const juzSelect = document.getElementById('juzSelect');
+    for (let i = 1; i <= 30; i++) {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = i + '. Cüz';
+      juzSelect.appendChild(opt);
+    }
+
+    function savePreferences() {
+      safeSetItem('mushaf_last_page', currentPage);
+      safeSetItem('mushaf_reciter', document.getElementById('reciterSelect').value);
+      safeSetItem('mushaf_speed_idx', currentSpeedIdx);
+      safeSetItem('mushaf_mode', currentMode);
+      safeSetItem('mushaf_engine', checkEngine);
+      safeSetItem('mushaf_sensitivity', sensitivityMode);
+      safeSetItem('mushaf_auto_next', autoNextPage ? '1' : '0');
+      safeSetItem('mushaf_font_size', currentFontSize);
+      safeSetItem('mushaf_gemini_model', document.getElementById('geminiModelSelect').value);
+    }
+
+    function toggleKeyVisibility() {
+      const inp = document.getElementById('geminiKeyInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function getSavedGeminiKey() {
+      return (safeGetItem('mushaf_gemini_key') || '').trim();
+    }
+
+    function buildGeminiUrl(modelName) {
+      return 'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent';
+    }
+
+    function buildGeminiHeaders(apiKey) {
+      return {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      };
+    }
+
+    async function fetchWithTimeout(url, options, timeoutMs) {
+      const ms = timeoutMs || 12000;
+      if (typeof AbortController === 'undefined') {
+        return fetch(url, options || {});
+      }
+      const controller = new AbortController();
+      activeAbortControllers.push(controller);
+      const timer = setTimeout(function() { controller.abort(); }, ms);
+      try {
+        const opts = Object.assign({}, options || {}, { signal: controller.signal });
+        return await fetch(url, opts);
+      } finally {
+        clearTimeout(timer);
+        activeAbortControllers = activeAbortControllers.filter(function(c) { return c !== controller; });
+      }
+    }
+
+    function updateGeminiKeyStatusUI(customMsg, isErr) {
+      const el = document.getElementById('aiKeyStatus');
+      if (customMsg) {
+        el.textContent = customMsg;
+        el.className = 'ai-key-status' + (isErr ? ' warn' : '');
+        return;
+      }
+      const k = getSavedGeminiKey();
+      if (k) {
+        el.textContent = '✓ API anahtarı kayıtlı. Emin olmak için "Kaydet & Modelleri Test Et"e basın.';
+        el.className = 'ai-key-status';
+      } else {
+        el.textContent = 'Henüz API anahtarı girilmedi.';
+        el.className = 'ai-key-status warn';
+      }
+    }
+
+    function populateModelDropdown(modelNames, preferred) {
+      const sel = document.getElementById('geminiModelSelect');
+      if (!modelNames || modelNames.length === 0) return;
+      sel.innerHTML = '';
+      modelNames.forEach(function(name) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
+      });
+      if (preferred && modelNames.indexOf(preferred) !== -1) {
+        sel.value = preferred;
+      } else {
+        sel.value = modelNames[0];
+      }
+      safeSetItem('mushaf_gemini_models_cache', JSON.stringify(modelNames));
+      savePreferences();
+    }
+
+    async function saveAndTestGeminiKey() {
+      const rawKey = document.getElementById('geminiKeyInput').value.trim();
+      if (!rawKey) {
+        safeSetItem('mushaf_gemini_key', '');
+        updateGeminiKeyStatusUI('API anahtarı temizlendi.', true);
+        return;
+      }
+      safeSetItem('mushaf_gemini_key', rawKey);
+      updateGeminiKeyStatusUI('Anahtarınızla açık modeller sorgulanıyor...', false);
+
+      try {
+        const listRes = await fetchWithTimeout(
+          'https://generativelanguage.googleapis.com/v1beta/models',
+          { method: 'GET', headers: { 'x-goog-api-key': rawKey } },
+          10000
+        );
+
+        if (!listRes.ok) {
+          const errData = await listRes.json().catch(function() { return {}; });
+          const errMsg = (errData && errData.error && errData.error.message) ? errData.error.message : ('HTTP ' + listRes.status);
+          updateGeminiKeyStatusUI('❌ Anahtar reddedildi (' + listRes.status + '): ' + errMsg, true);
+          setAlert('API Anahtarı Hatası (' + listRes.status + '): ' + errMsg, 'err');
+          document.getElementById('transcriptBox').textContent = 'AI Durumu: Anahtar Hatası (' + listRes.status + ') — ' + errMsg;
+          return;
+        }
+
+        const listJson = await listRes.json();
+        const rawModels = listJson.models || [];
+        const allModels = rawModels
+          .filter(function(m) { return Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.indexOf('generateContent') !== -1; })
+          .map(function(m) { return (m.name || '').replace(/^models\//, ''); })
+          .filter(function(name) { return /gemini/i.test(name) && !/tts|image|embedding|aqa|vision-only/i.test(name); });
+
+        const flashModels = allModels.filter(function(n) { return /flash/i.test(n); }).sort(function(a, b) { return b.localeCompare(a); });
+        const otherModels = allModels.filter(function(n) { return !/flash/i.test(n); }).sort(function(a, b) { return b.localeCompare(a); });
+        const ordered = flashModels.concat(otherModels).slice(0, 8);
+
+        if (ordered.length > 0) {
+          const prevSel = document.getElementById('geminiModelSelect').value;
+          populateModelDropdown(ordered, prevSel);
+        }
+
+        const activeModel = document.getElementById('geminiModelSelect').value;
+        updateGeminiKeyStatusUI('Model (' + activeModel + ') test ediliyor...', false);
+
+        const pingRes = await fetchWithTimeout(buildGeminiUrl(activeModel), {
+          method: 'POST',
+          headers: buildGeminiHeaders(rawKey),
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: 'OK' }] }],
+            generationConfig: { maxOutputTokens: 8 }
+          })
+        }, 12000);
+
+        if (pingRes.ok) {
+          updateGeminiKeyStatusUI('✓ Bağlantı başarılı! Aktif model: ' + activeModel, false);
+          setAlert('✓ Gemini (' + activeModel + ') hazır! "🎙️ Dinlet (Canlı AI)" butonuna basıp okuyun.', 'ai');
+          document.getElementById('transcriptBox').textContent = 'AI Durumu: Bağlandı (' + activeModel + '). Okumaya başlayabilirsiniz.';
+        } else {
+          const errData = await pingRes.json().catch(function() { return {}; });
+          const errMsg = (errData && errData.error && errData.error.message) ? errData.error.message : ('HTTP ' + pingRes.status);
+          updateGeminiKeyStatusUI('❌ Model yanıt vermedi (' + pingRes.status + '): ' + errMsg, true);
+          setAlert('Model Hatası (' + pingRes.status + '): ' + errMsg, 'err');
+        }
+      } catch (e) {
+        const msg = (e && e.name === 'AbortError') ? 'Zaman aşımı (12 sn).' : 'Ağ veya tarayıcı erişim hatası.';
+        updateGeminiKeyStatusUI('❌ ' + msg, true);
+        setAlert('Bağlantı testi başarısız: ' + msg, 'err');
+      }
+    }
+
+    function setCheckEngine(engine) {
+      stopAllAudioAndMic();
+      checkEngine = engine;
+      savePreferences();
+      updateEngineUI();
+      if (engine === 'gemini') {
+        setAlert(
+          getSavedGeminiKey()
+            ? '🧠 Canlı Hareke (AI) aktif. "Dinlet"e basıp okuyun; ayet bitiminde 1 sn duraksayınca harekeler kontrol edilir.'
+            : '🧠 Canlı Hareke (AI) için ☰ Menüdeki kutuya API anahtarınızı yapıştırıp test edin.',
+          'ai'
+        );
+      } else {
+        setAlert('⚡ Hızlı Takip (Tarayıcı) aktif. Sadece kelime sırası takip eder.', 'info');
+      }
+    }
+
+    function updateEngineUI() {
+      const isAi = (checkEngine === 'gemini');
+      document.getElementById('engine-gemini').classList.toggle('active', isAi);
+      document.getElementById('engine-gemini').classList.toggle('ai-active', isAi);
+      document.getElementById('engine-browser').classList.toggle('active', !isAi);
+      document.getElementById('geminiConfigCard').style.display = isAi ? 'flex' : 'none';
+      document.getElementById('browserSensSection').style.display = isAi ? 'none' : 'flex';
+      if (!isAnyListening()) resetMicButtonAppearance();
+    }
+
+    function resetMicButtonAppearance() {
+      const btn = document.getElementById('micBtn');
+      const icon = document.getElementById('micIcon');
+      const lbl = document.getElementById('micLabel');
+      btn.classList.remove('listening');
+      const isAi = (checkEngine === 'gemini');
+      btn.classList.toggle('ai-mode', isAi);
+      icon.textContent = '🎙️';
+      lbl.textContent = isAi ? 'Dinlet (Canlı AI)' : 'Dinlet';
+      document.getElementById('checkNowBtn').classList.remove('show');
+      document.getElementById('micMeterWrap').classList.remove('active');
+      document.getElementById('micMeterFill').style.width = '0%';
+    }
+
+    function setSensitivity(mode) {
+      sensitivityMode = mode;
+      savePreferences();
+      document.getElementById('sens-smooth').classList.toggle('active', mode === 'smooth');
+      document.getElementById('sens-strict').classList.toggle('active', mode === 'strict');
+      setAlert(mode === 'smooth' ? 'Akıcı takip açıldı.' : 'Sıkı takip açıldı.', 'info');
+    }
+
+    function onReciterChange() {
+      savePreferences();
+      if (isPlayingAudio) {
+        const wasFromAyah = isFromAyahPlay;
+        const resumeIdx = currentAudioAyahIdx;
+        stopRecitation();
+        if (wasFromAyah) startRecitationFromAyah(resumeIdx);
+        else startFullPageRecitation();
+      }
+    }
+
+    function toggleAutoNextPage() {
+      autoNextPage = !autoNextPage;
+      updateAutoNextUI();
+      savePreferences();
+      setAlert(autoNextPage ? 'Otomatik sayfa geçişi açıldı.' : 'Otomatik sayfa geçişi kapatıldı.', 'info');
+    }
+
+    function updateAutoNextUI() {
+      const btn = document.getElementById('autoNextBtn');
+      const lbl = document.getElementById('autoNextLabel');
+      btn.classList.toggle('auto-on', autoNextPage);
+      lbl.textContent = autoNextPage ? 'Oto-Geçiş: Açık' : 'Oto-Geçiş: Kapalı';
+    }
+
+    function applyAudioSpeed() {
+      const rate = speedLevels[currentSpeedIdx];
+      audioPlayer.playbackRate = rate;
+      document.getElementById('speedLabel').textContent = 'Hız: ' + rate.toFixed(rate % 1 === 0 ? 1 : 2) + 'x';
+    }
+
+    function cyclePlaybackSpeed() {
+      currentSpeedIdx = (currentSpeedIdx + 1) % speedLevels.length;
+      applyAudioSpeed();
+      savePreferences();
+      setAlert('Tilavet okuma hızı: ' + speedLevels[currentSpeedIdx] + 'x olarak ayarlandı.', 'info');
+    }
+
+    function hideAiReport() { document.getElementById('aiReportCard').classList.remove('show'); }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showAiReport(errorsList, summaryText, heardFullArabic) {
+      const card = document.getElementById('aiReportCard');
+      const title = document.getElementById('aiReportTitle');
+      const list = document.getElementById('aiReportList');
+      list.innerHTML = '';
+
+      card.classList.remove('has-errors', 'all-ok');
+
+      if (!errorsList || errorsList.length === 0) {
+        card.classList.add('all-ok', 'show');
+        title.textContent = '✅ Hareke ve İrab Doğru Onaylandı';
+        const div = document.createElement('div');
+        div.style.fontSize = '12.5px';
+        div.style.color = '#164232';
+        div.innerHTML = escapeHtml(summaryText || 'Okuduğunuz bölüm hareke ve telaffuz açısından doğru.') +
+          (heardFullArabic ? '<div style="margin-top:4px;">Duyulan: <span class="ai-err-ok-ar">' + escapeHtml(heardFullArabic) + '</span></div>' : '');
+        list.appendChild(div);
+      } else {
+        card.classList.add('has-errors', 'show');
+        title.textContent = '⚠️ ' + errorsList.length + ' Hareke / İrab Hatası — Düzeltin';
+        errorsList.forEach(function(err) {
+          const item = document.createElement('div');
+          item.className = 'ai-err-item';
+          const ayahInfo = err.ayah_number ? '<strong>' + err.ayah_number + '. Ayet:</strong> ' : '';
+          const expectedHtml = err.expected ? 'Doğrusu: <span class="ai-err-ok-ar">' + escapeHtml(err.expected) + '</span>' : '';
+          const heardHtml = err.heard ? ' • Duyulan: <span class="ai-err-ar">' + escapeHtml(err.heard) + '</span>' : '';
+          const reasonHtml = err.reason ? '<div style="margin-top:3px; color:#374151;">' + escapeHtml(err.reason) + '</div>' : '';
+          item.innerHTML = ayahInfo + expectedHtml + heardHtml + reasonHtml;
+          list.appendChild(item);
+        });
+      }
+    }
+
+    function normalizeArabic(text, expandDaggerAlif) {
+      if (expandDaggerAlif === undefined) expandDaggerAlif = true;
+      let t = String(text || '');
+      if (expandDaggerAlif) {
+        t = t.replace(/وٰ/g, 'ا').replace(/ىٰ/g, 'ا').replace(/\u0670/g, 'ا').replace(/\u06E6/g, 'ي').replace(/\u06E5/g, 'و');
+      } else {
+        t = t.replace(/[\u0670\u06E5\u06E6]/g, '');
+      }
+      return t
+        .replace(/[\u0610-\u061A\u064B-\u065F\u06D6-\u06ED]/g, '')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/[ىيئ]/g, 'ي')
+        .replace(/[ؤو]/g, 'و')
+        .replace(/ة/g, 'ه')
+        .replace(/ـ/g, '')
+        .replace(/[^\u0621-\u064A]/g, '')
+        .trim();
+    }
+
+    function stripWeakLetters(cleanStr) { return cleanStr.replace(/[اأإآءئؤ]/g, ''); }
+
+    function buildTargetProfile(uthmaniText) {
+      const withDagger = normalizeArabic(uthmaniText, true);
+      const noDagger = normalizeArabic(uthmaniText, false);
+      return { cleanWithDagger: withDagger, cleanNoDagger: noDagger, skeleton: stripWeakLetters(noDagger) };
+    }
+
+    function similarity(s1, s2) {
+      if (!s1 || !s2) return 0;
+      if (s1 === s2) return 1.0;
+      const longer = s1.length > s2.length ? s1 : s2;
+      const shorter = s1.length > s2.length ? s2 : s1;
+      const costs = [];
+      for (let i = 0; i <= longer.length; i++) {
+        let lastValue = i;
+        for (let j = 0; j <= shorter.length; j++) {
+          if (i === 0) costs[j] = j;
+          else if (j > 0) {
+            let newValue = costs[j - 1];
+            if (longer.charAt(i - 1) !== shorter.charAt(j - 1)) {
+              newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+            }
+            costs[j - 1] = lastValue;
+            lastValue = newValue;
+          }
+        }
+        if (i > 0) costs[shorter.length] = lastValue;
+      }
+      return (longer.length - costs[shorter.length]) / parseFloat(longer.length);
+    }
+
+    function isWordMatch(spokenRaw, targetObj, strictCheck) {
+      const sp1 = normalizeArabic(spokenRaw, true);
+      const sp2 = normalizeArabic(spokenRaw, false);
+      if (!sp1 && !sp2) return false;
+      const targets = [targetObj.cleanWithDagger, targetObj.cleanNoDagger].filter(Boolean);
+      const spokens = [sp1, sp2].filter(Boolean);
+
+      for (let a = 0; a < spokens.length; a++) {
+        for (let b = 0; b < targets.length; b++) {
+          if (spokens[a] === targets[b]) return true;
+        }
+      }
+
+      const minLen = Math.min(sp1.length, targetObj.cleanNoDagger.length);
+      if (minLen <= 2) {
+        for (let a = 0; a < spokens.length; a++) {
+          for (let b = 0; b < targets.length; b++) {
+            if (spokens[a] === targets[b]) return true;
+            if (!strictCheck && spokens[a].length <= 3 && targets[b].length <= 3 && similarity(spokens[a], targets[b]) >= 0.65) return true;
+          }
+        }
+        return false;
+      }
+
+      let bestSim = 0;
+      for (let a = 0; a < spokens.length; a++) {
+        for (let b = 0; b < targets.length; b++) {
+          bestSim = Math.max(bestSim, similarity(spokens[a], targets[b]));
+        }
+      }
+      if (bestSim >= (strictCheck ? 0.78 : 0.64)) return true;
+
+      const spSkel = stripWeakLetters(sp2);
+      const tgSkel = targetObj.skeleton;
+      if (spSkel.length >= 2 && tgSkel.length >= 2) {
+        if (similarity(spSkel, tgSkel) >= (strictCheck ? 0.88 : 0.78) && bestSim >= 0.52) return true;
+      }
+
+      if (sp1.replace(/[ات]$/, 'ه') === targetObj.cleanWithDagger.replace(/[ات]$/, 'ه')) return true;
+      return false;
+    }
+
+    const ignoredIntroWords = ['اعوذ', 'بالله', 'من', 'الشيطان', 'الرجيم', 'صدق', 'العظيم'];
+    function isOnlyIstiadhaOrOutro(wordsArr) {
+      const cleaned = wordsArr.map(function(w) { return normalizeArabic(w, true); }).filter(Boolean);
+      if (cleaned.length === 0) return true;
+      const hits = cleaned.filter(function(w) { return ignoredIntroWords.indexOf(w) !== -1; }).length;
+      return hits >= Math.ceil(cleaned.length * 0.6);
+    }
+
+    function triggerErrorFeedback() {
+      try { if (navigator.vibrate) navigator.vibrate([220, 70, 220]); } catch (e) {}
+      const sheet = document.getElementById('mushafSheet');
+      if (sheet) {
+        sheet.classList.remove('shake-err');
+        void sheet.offsetWidth;
+        sheet.classList.add('shake-err');
+      }
+      playBeep(200, 0.25);
+    }
+
+    function playBeep(freq, duration) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq || 260;
+        gain.gain.value = 0.09;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + (duration || 0.14));
+      } catch (e) {}
+    }
+
+    function setAlert(msg, type) {
+      const bar = document.getElementById('alertBar');
+      bar.className = 'status-strip ' + (type || 'info');
+      document.getElementById('statusText').textContent = msg;
+    }
+
+    function toArabicNumber(num) {
+      const digits = '٠١٢٣٤٥٦٧٨٩';
+      return String(num).replace(/\d/g, function(d) { return digits[d]; });
+    }
+
+    function updateLocationBadges(page, juzNum) {
+      document.getElementById('cornerJuz').textContent = juzNum + '. Cüz';
+      document.getElementById('cornerPage').textContent = 'Sayfa ' + page;
+      document.getElementById('juzTitle').textContent = juzNum + '. Cüz  •  Sayfa ' + page;
+      document.getElementById('pageFooter').textContent = juzNum + '. Cüz — Sayfa ' + page;
+    }
+
+    function clearAyahHighlights() {
+      wordsData.forEach(function(w) { w.el.classList.remove('reciter-active', 'user-active'); });
+      document.querySelectorAll('.ayah-badge').forEach(function(el) { el.classList.remove('active-ayah'); });
+    }
+
+    function highlightActiveAyah(ayahGlobalNum, speakerType) {
+      clearAyahHighlights();
+      if (!ayahGlobalNum) return;
+      const cls = (speakerType === 'reciter') ? 'reciter-active' : 'user-active';
+      wordsData.forEach(function(w) { if (w.ayahNumber === ayahGlobalNum) w.el.classList.add(cls); });
+      document.querySelectorAll('.ayah-badge').forEach(function(el) {
+        if (parseInt(el.dataset.ayahNumber, 10) === ayahGlobalNum) el.classList.add('active-ayah');
+      });
+    }
+
+    function stopAllAudioAndMic() {
+      if (isListeningBrowser) stopBrowserMicEngine();
+      if (isGeminiLiveActive) stopGeminiLiveEngine();
+      if (isFindingPage) stopAutoPageFinder();
+      if (isPlayingAudio) stopRecitation();
+    }
+
+    function resetSpeechCursors() {
+      activeResultIdx = -1;
+      consumedWordIdx = 0;
+      lastErrorSignature = '';
+      mismatchBuffer = [];
+      if (isListeningBrowser && recognition && !isIOS) {
+        try { recognition.abort(); } catch (e) {}
+      }
+    }
+
+    // ÇİFT SUNUCULU KUR'AN SAYFASI ÇEKİCİ (1: Quran.com v4 -> 2: AlQuran.cloud)
+    async function fetchPageAyahsResilient(page) {
+      let lastErr = '';
+
+      // Kaynak 1: Quran.com v4 (Cloudflare CDN - iOS & Android'de en kararlı kaynak)
+      try {
+        const res1 = await fetchWithTimeout(
+          'https://api.quran.com/api/v4/verses/by_page/' + page + '?fields=text_uthmani&per_page=50',
+          { method: 'GET' },
+          8000
+        );
+        if (res1.ok) {
+          const j1 = await res1.json();
+          if (j1 && Array.isArray(j1.verses) && j1.verses.length > 0) {
+            return j1.verses.map(function(v) {
+              const parts = String(v.verse_key || '1:1').split(':');
+              const sNum = parseInt(parts[0], 10) || 1;
+              const aNum = parseInt(parts[1], 10) || 1;
+              return {
+                number: v.id,
+                numberInSurah: aNum,
+                text: v.text_uthmani || '',
+                surah: {
+                  number: sNum,
+                  name: SURAH_NAMES_AR[sNum] || ('سورة ' + sNum)
+                }
+              };
+            });
+          }
+        } else {
+          lastErr = 'Quran.com HTTP ' + res1.status;
+        }
+      } catch (e1) {
+        lastErr = 'Quran.com: ' + (e1 && e1.message ? e1.message : 'Bağlantı hatası');
+      }
+
+      // Kaynak 2: AlQuran.cloud (Otomatik Yedek)
+      try {
+        const res2 = await fetchWithTimeout(
+          'https://api.alquran.cloud/v1/page/' + page + '/quran-uthmani',
+          { method: 'GET' },
+          8000
+        );
+        if (res2.ok) {
+          const j2 = await res2.json();
+          if (j2 && j2.data && Array.isArray(j2.data.ayahs) && j2.data.ayahs.length > 0) {
+            return j2.data.ayahs;
+          }
+        } else {
+          lastErr += ' | AlQuran HTTP ' + res2.status;
+        }
+      } catch (e2) {
+        lastErr += ' | AlQuran: ' + (e2 && e2.message ? e2.message : 'Bağlantı hatası');
+      }
+
+      throw new Error(lastErr || 'Sunuculara ulaşılamadı');
+    }
+
+    async function loadPage(page, autoStartMicAfterLoad, targetAyahNumber, preMatchedWords, keepMicActive) {
+      const reqId = ++loadRequestId;
+      stopRecitation();
+      hideAiReport();
+
+      activeAbortControllers.forEach(function(c) { try { c.abort(); } catch (e) {} });
+      activeAbortControllers = [];
+      pendingAiChecks = 0;
+
+      page = Math.max(1, Math.min(604, parseInt(page, 10) || 1));
+      currentPage = page;
+      document.getElementById('pageInput').value = page;
+      savePreferences();
+
+      isTransitioningPage = false;
+      resetSpeechCursors();
+
+      let juzNum = 1;
+      for (let i = 0; i < juzStartPages.length; i++) if (page >= juzStartPages[i]) juzNum = i + 1;
+      juzSelect.value = juzNum;
+      updateLocationBadges(page, juzNum);
+
+      const container = document.getElementById('quranContainer');
+      container.innerHTML = '<div style="direction:ltr; text-align:center; font-family:inherit; font-size:15px; color:#6e675f; padding:40px 0;">Mushaf sayfası yükleniyor...</div>';
+      wordsData = [];
+      pageAyahs = [];
+      currentIndex = 0;
+
+      try {
+        const ayahs = await fetchPageAyahsResilient(page);
+        if (reqId !== loadRequestId) return;
+
+        pageAyahs = ayahs;
+
+        const surahNameList = [];
+        ayahs.forEach(function(a) {
+          if (surahNameList.indexOf(a.surah.name) === -1) surahNameList.push(a.surah.name);
+        });
+        document.getElementById('surahTitle').textContent = surahNameList.join('  •  ');
+
+        container.innerHTML = '';
+        let wordCounter = 0;
+
+        ayahs.forEach(function(ayah, ayahIndex) {
+          if (ayah.numberInSurah === 1) {
+            const banner = document.createElement('div');
+            banner.className = 'surah-header-box';
+            banner.textContent = ayah.surah.name;
+            container.appendChild(banner);
+          }
+
+          let text = ayah.text || '';
+          if (ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !== 9) {
+            const bismillah = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+            const bDiv = document.createElement('div');
+            bDiv.className = 'bismillah-line';
+            bDiv.textContent = bismillah;
+            container.appendChild(bDiv);
+            if (text.indexOf(bismillah) === 0) {
+              text = text.replace(bismillah, '').trim();
+            }
+          }
+
+          const rawWords = text.split(/\s+/).filter(function(w) { return w.length > 0; });
+          rawWords.forEach(function(w) {
+            const profile = buildTargetProfile(w);
+            if (!profile.cleanNoDagger && !profile.cleanWithDagger) {
+              const markSpan = document.createElement('span');
+              markSpan.className = 'waqf-mark';
+              markSpan.textContent = w;
+              container.appendChild(markSpan);
+              return;
+            }
+
+            const span = document.createElement('span');
+            span.className = 'word hidden';
+            span.textContent = w;
+            const thisWordIdx = wordCounter;
+            span.dataset.index = thisWordIdx;
+            span.dataset.ayahNumber = ayah.number;
+            span.title = 'Gizli modda ayeti açar; Açık modda okuma imlecini buraya taşır';
+            span.onclick = function() { onWordClick(thisWordIdx, ayah.number, ayah.numberInSurah); };
+
+            container.appendChild(span);
+            wordsData.push({
+              index: thisWordIdx,
+              ayahNumber: ayah.number,
+              ayahIdxOnPage: ayahIndex,
+              ayahInSurah: ayah.numberInSurah,
+              surahName: ayah.surah.name,
+              text: w,
+              cleanWithDagger: profile.cleanWithDagger,
+              cleanNoDagger: profile.cleanNoDagger,
+              skeleton: profile.skeleton,
+              el: span,
+              verified: false,
+              hadError: false
+            });
+            wordCounter++;
+          });
+
+          const endMarker = document.createElement('span');
+          endMarker.className = 'ayah-badge';
+          endMarker.dataset.ayahNumber = ayah.number;
+          endMarker.title = 'Hocayı bu ayetten itibaren başlatmak için dokunun';
+          endMarker.textContent = '﴿' + toArabicNumber(ayah.numberInSurah) + '﴾';
+          endMarker.onclick = function() { startRecitationFromAyah(ayahIndex); };
+          container.appendChild(endMarker);
+        });
+
+        applyMode();
+
+        if (targetAyahNumber) {
+          let targetWordIdx = -1;
+          for (let i = 0; i < wordsData.length; i++) {
+            if (wordsData[i].ayahNumber === targetAyahNumber) { targetWordIdx = i; break; }
+          }
+          if (targetWordIdx !== -1) {
+            for (let i = 0; i < targetWordIdx; i++) markWordAsVerified(wordsData[i], false);
+            if (preMatchedWords && preMatchedWords.length > 0) {
+              for (let p = 0; p < preMatchedWords.length; p++) {
+                if (targetWordIdx < wordsData.length && isWordMatch(preMatchedWords[p], wordsData[targetWordIdx], false)) {
+                  markWordAsVerified(wordsData[targetWordIdx], true);
+                  targetWordIdx++;
+                }
+              }
+            }
+            findNextPendingIndex(targetWordIdx);
+            updateProgress();
+          }
+        }
+
+        updateExpectedPreview();
+
+        if (keepMicActive && isAnyListening()) {
+          segmentStartWordIdx = currentIndex;
+          hasSpeechInSegment = false;
+          if (currentIndex < wordsData.length) highlightActiveAyah(wordsData[currentIndex].ayahNumber, 'user');
+          setAlert('🎙️ Sayfa ' + page + ' (' + juzNum + '. Cüz) açıldı — Okumaya devam edebilirsiniz...', 'ok');
+        } else if (autoStartMicAfterLoad) {
+          setAlert('Sayfa bulundu (' + juzNum + '. Cüz, Sayfa ' + page + ')! Devam etmek için "🎙️ Dinlet"e dokunun.', 'ok');
+        } else {
+          setAlert('Sayfa hazır. Okumak için "🎙️ Dinlet", hocadan dinlemek için "🔊 Dinle" butonuna dokunun.', 'info');
+        }
+      } catch (err) {
+        if (reqId !== loadRequestId) return;
+        const errDetail = (err && err.message) ? err.message : 'İnternet bağlantısı kurulamadı.';
+        container.innerHTML =
+          '<div class="retry-box">' +
+          '<div><strong>Sayfa yüklenemedi.</strong><br>İnternet bağlantınızı kontrol edip tekrar deneyin.</div>' +
+          '<div style="font-size:11.5px; color:#6e675f; margin-top:6px;">(' + escapeHtml(errDetail) + ')</div>' +
+          '<button class="retry-btn" onclick="loadPage(currentPage)">🔄 Tekrar Dene</button>' +
+          '</div>';
+        setAlert('Sayfa yüklenemedi: ' + errDetail, 'err');
+      }
+    }
+
+    function updateExpectedPreview(infoHtml) {
+      const box = document.getElementById('transcriptBox');
+      const expected = currentIndex < wordsData.length ? wordsData[currentIndex].text : 'Sayfa Tamamlandı';
+      if (infoHtml) {
+        box.innerHTML = infoHtml;
+      } else {
+        box.innerHTML = 'Sıradaki kelime: <span class="transcript-ar">' + escapeHtml(expected) + '</span>';
+      }
+    }
+
+    function onWordClick(wordIdx, ayahGlobalNum, ayahInSurah) {
+      if (currentMode === 'open') {
+        for (let i = 0; i < wordIdx; i++) markWordAsVerified(wordsData[i], false);
+        for (let i = wordIdx; i < wordsData.length; i++) {
+          wordsData[i].verified = false;
+          wordsData[i].el.classList.remove('revealed', 'open-verified', 'error', 'current');
+          wordsData[i].el.classList.add('open-pending');
+        }
+        findNextPendingIndex(wordIdx);
+        segmentStartWordIdx = currentIndex;
+        updateProgress();
+        updateExpectedPreview();
+        setAlert('Okuma imleci ' + ayahInSurah + '. ayete taşındı.', 'info');
+      } else {
+        revealEntireAyah(ayahGlobalNum, ayahInSurah);
+      }
+    }
+
+    function markWordAsVerified(wObj, showGreenInOpen) {
+      wObj.verified = true;
+      wObj.el.classList.remove('hidden', 'open-pending', 'current', 'error');
+      wObj.el.classList.add('revealed');
+      if (currentMode === 'open' && showGreenInOpen) wObj.el.classList.add('open-verified');
+    }
+
+    function revealEntireAyah(ayahGlobalNum, ayahInSurah) {
+      let openedCount = 0;
+      wordsData.forEach(function(w) {
+        if (w.ayahNumber === ayahGlobalNum && !w.verified) {
+          w.hadError = true;
+          markWordAsVerified(w, false);
+          openedCount++;
+        }
+      });
+      if (openedCount > 0) {
+        findNextPendingIndex(0);
+        segmentStartWordIdx = currentIndex;
+        updateProgress();
+        updateExpectedPreview();
+        setAlert(ayahInSurah + '. ayet açıldı.', 'info');
+      }
+    }
+
+    // ==================== CANLI OTOMATİK GEMINI HAREKE & İRAB MOTORU ====================
+
+    function pickSupportedAudioMime() {
+      if (typeof MediaRecorder === 'undefined') return '';
+      const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/aac'];
+      for (let i = 0; i < candidates.length; i++) {
+        try { if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i]; } catch (e) {}
+      }
+      return '';
+    }
+
+    function blobToBase64(blob) {
+      return new Promise(function(resolve, reject) {
+        const reader = new FileReader();
+        reader.onloadend = function() {
+          const dataUrl = reader.result || '';
+          const commaIdx = dataUrl.indexOf(',');
+          resolve(commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : dataUrl);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function startGeminiLiveEngine() {
+      if (isPlayingAudio) stopRecitation();
+      if (isFindingPage) stopAutoPageFinder();
+      if (isListeningBrowser) stopBrowserMicEngine();
+
+      const env = getEnvironmentState();
+      if (env.insecureMobile) { showMicBlockedExplanation(); return; }
+
+      const apiKey = getSavedGeminiKey();
+      if (!apiKey) {
+        setAlert('Canlı Hareke kontrolü için önce ☰ Menüden API anahtarınızı yapıştırıp "Kaydet & Modelleri Test Et"e basın.', 'warn');
+        openDrawer();
+        setTimeout(function() { document.getElementById('geminiKeyInput').focus(); }, 280);
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showMicBlockedExplanation();
+        return;
+      }
+
+      hideAiReport();
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+      } catch (err) {
+        showMicBlockedExplanation();
+        return;
+      }
+
+      isGeminiLiveActive = true;
+      isFlushingSegment = false;
+      selectedMimeType = pickSupportedAudioMime();
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        vadAudioCtx = new AudioCtx();
+        if (vadAudioCtx.state === 'suspended') await vadAudioCtx.resume();
+        const source = vadAudioCtx.createMediaStreamSource(mediaStream);
+        vadAnalyser = vadAudioCtx.createAnalyser();
+        vadAnalyser.fftSize = 512;
+        source.connect(vadAnalyser);
+      } catch (e) {
+        vadAnalyser = null;
+      }
+
+      const btn = document.getElementById('micBtn');
+      btn.classList.remove('ai-mode');
+      btn.classList.add('listening');
+      document.getElementById('micIcon').textContent = '⏹️';
+      document.getElementById('micLabel').textContent = 'Durdur';
+      document.getElementById('checkNowBtn').classList.add('show');
+      document.getElementById('micMeterWrap').classList.add('active');
+
+      if (currentIndex < wordsData.length) {
+        highlightActiveAyah(wordsData[currentIndex].ayahNumber, 'user');
+      }
+      updateExpectedPreview();
+      setAlert('🎙️ Canlı AI dinliyor... Bir ayeti okuyup 1 sn duraksayın (veya "⚡ Kontrol Et"e basın).', 'ok');
+
+      beginNextGeminiSegment();
+
+      const dataArray = vadAnalyser ? new Uint8Array(vadAnalyser.fftSize) : null;
+      clearInterval(vadInterval);
+      vadInterval = setInterval(function() {
+        if (!isGeminiLiveActive || isFlushingSegment) return;
+
+        const now = Date.now();
+        let rms = 0;
+
+        if (vadAnalyser && dataArray) {
+          vadAnalyser.getByteTimeDomainData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) {
+            const v = (dataArray[i] - 128) / 128;
+            sum += v * v;
+          }
+          rms = Math.sqrt(sum / dataArray.length);
+
+          const pct = Math.min(100, Math.round(rms * 550));
+          const fill = document.getElementById('micMeterFill');
+          fill.style.width = pct + '%';
+          const isSpeakingNow = rms > 0.008;
+          fill.classList.toggle('speaking', isSpeakingNow);
+
+          if (isSpeakingNow) {
+            if (!hasSpeechInSegment) {
+              hasSpeechInSegment = true;
+              segmentStartWordIdx = currentIndex;
+              if (pendingAiChecks === 0) {
+                setAlert('🎙️ Sesiniz alınıyor... Ayet bitince ~1 sn nefes verin.', 'ok');
+              }
+            }
+            lastSpeechTime = now;
+          }
+        } else {
+          hasSpeechInSegment = true;
+        }
+
+        const elapsed = now - segmentStartTime;
+        const silenceDuration = hasSpeechInSegment ? (now - lastSpeechTime) : 0;
+
+        if (hasSpeechInSegment && ((silenceDuration >= 950 && elapsed >= 1200) || elapsed >= 6000)) {
+          flushCurrentSegmentAndContinue(true);
+        } else if (!hasSpeechInSegment && elapsed >= 9000) {
+          restartRecorderWithoutSending();
+        }
+      }, 120);
+    }
+
+    function beginNextGeminiSegment() {
+      if (!isGeminiLiveActive || !mediaStream) return;
+      const localChunks = [];
+      segmentStartTime = Date.now();
+      segmentStartWordIdx = currentIndex;
+      hasSpeechInSegment = false;
+      lastSpeechTime = Date.now();
+      isFlushingSegment = false;
+
+      let rec;
+      try {
+        rec = selectedMimeType
+          ? new MediaRecorder(mediaStream, { mimeType: selectedMimeType })
+          : new MediaRecorder(mediaStream);
+      } catch (e) {
+        rec = new MediaRecorder(mediaStream);
+      }
+
+      rec._localChunks = localChunks;
+      rec.ondataavailable = function(ev) {
+        if (ev.data && ev.data.size > 0) localChunks.push(ev.data);
+      };
+
+      mediaRecorder = rec;
+      try { rec.start(); } catch (e) {}
+    }
+
+    function restartRecorderWithoutSending() {
+      if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+        beginNextGeminiSegment();
+        return;
+      }
+      isFlushingSegment = true;
+      mediaRecorder.onstop = function() {
+        isFlushingSegment = false;
+        if (isGeminiLiveActive) beginNextGeminiSegment();
+      };
+      try { mediaRecorder.stop(); } catch (e) { isFlushingSegment = false; beginNextGeminiSegment(); }
+    }
+
+    function manualFlushGeminiNow() {
+      if (!isGeminiLiveActive || isFlushingSegment) return;
+      flushCurrentSegmentAndContinue(true);
+    }
+
+    function flushCurrentSegmentAndContinue(restartAfter) {
+      if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+        if (restartAfter && isGeminiLiveActive) beginNextGeminiSegment();
+        return;
+      }
+
+      isFlushingSegment = true;
+      const recRef = mediaRecorder;
+      const capturedPage = currentPage;
+      const capturedStartIdx = segmentStartWordIdx;
+      const capturedMime = recRef.mimeType || selectedMimeType || 'audio/webm';
+
+      recRef.onstop = function() {
+        isFlushingSegment = false;
+        const chunksRef = recRef._localChunks || [];
+        if (restartAfter && isGeminiLiveActive) beginNextGeminiSegment();
+
+        const blob = new Blob(chunksRef, { type: capturedMime });
+        if (blob.size >= 1000 && capturedPage === currentPage && !isTransitioningPage) {
+          sendLiveChunkToGemini(blob, capturedMime, capturedPage, capturedStartIdx);
+        } else if (blob.size < 1000 && isGeminiLiveActive) {
+          updateExpectedPreview('AI Durumu: Ses kaydı çok kısa/boş (mikrofonu kontrol edin).');
+        }
+      };
+
+      try { recRef.stop(); } catch (e) { isFlushingSegment = false; if (restartAfter && isGeminiLiveActive) beginNextGeminiSegment(); }
+    }
+
+    function stopGeminiLiveEngine() {
+      isGeminiLiveActive = false;
+      isFlushingSegment = false;
+      clearInterval(vadInterval);
+
+      activeAbortControllers.forEach(function(c) { try { c.abort(); } catch (e) {} });
+      activeAbortControllers = [];
+      pendingAiChecks = 0;
+
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.onstop = null;
+        try { mediaRecorder.stop(); } catch (e) {}
+      }
+      mediaRecorder = null;
+
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(function(t) { t.stop(); });
+        mediaStream = null;
+      }
+      if (vadAudioCtx) {
+        try { vadAudioCtx.close(); } catch (e) {}
+        vadAudioCtx = null;
+        vadAnalyser = null;
+      }
+
+      resetMicButtonAppearance();
+      clearAyahHighlights();
+      setAlert('Canlı dinleme durduruldu.', 'info');
+    }
+
+    async function sendLiveChunkToGemini(blob, rawMime, capturedPage, capturedStartIdx) {
+      const apiKey = getSavedGeminiKey();
+      if (!apiKey || capturedPage !== currentPage) return;
+
+      const preferredModel = document.getElementById('geminiModelSelect').value || 'gemini-2.5-flash';
+      const cleanMime = (rawMime || 'audio/webm').split(';')[0].trim();
+
+      const windowStart = Math.max(0, Math.min(capturedStartIdx, currentIndex) - 2);
+      const windowEnd = Math.min(wordsData.length, Math.max(capturedStartIdx, currentIndex) + 32);
+      const targetSlice = wordsData.slice(windowStart, windowEnd);
+      if (targetSlice.length === 0) return;
+
+      const indexedText = targetSlice.map(function(w) { return '[' + w.index + '|Ayet ' + w.ayahInSurah + '] ' + w.text; }).join(' ');
+
+      const promptText =
+        'Sen son derece titiz bir Kur\'an-ı Kerim kıraat, hareke (teşkil) ve Arapça irab denetçisisin.\n\n' +
+        'ÇOK KRİTİK UYARI (EZBERDEN DÜZELTME YASAĞI):\n' +
+        'Kullanıcı senin hareke denetimini TEST ETMEK için KASTEN yanlış hareke okuyabilir. ASLA Kur\'an\'ı ezberinden doğruya tamamlama! Yalnızca ses kaydında KULAĞININ GERÇEKTEN DUYDUĞU sesli harfleri (a/e=fetha, i=kesre, u/ü=damme, cezm=sükûn) esas al.\n\n' +
+        'BEKLENEN MUSHAF KELİMELERİ (Hafs rivayeti):\n' + indexedText + '\n\n' +
+        'ADIM ADIM DENETİM KURALI:\n' +
+        '1. Ses kaydında GERÇEKTEN okunan kelimeleri, kulağının duyduğu HAREKELERLE "heard_full_arabic" alanına yaz. (Eûzü-Besmele hata değildir.)\n' +
+        '2. Okunan her kelime için "word_by_word_audit" dizisinde kayıt oluştur. Kelime içindeki veya sonundaki HERHANGİ bir hareke (fetha/kesre/damme/şedde/sükûn) ya da harf Mushaf\'tan farklıysa "is_correct": false yap! (Yalnızca vakıf/durak anında son harfin cezimli okunması caizdir.)\n' +
+        '3. Sadece geçerli JSON döndür:\n' +
+        '{"recited":true,"heard_full_arabic":"...","summary_tr":"...","word_by_word_audit":[{"word_index":0,"ayah_number":1,"expected":"...","heard_with_harakat":"...","is_correct":true,"reason_tr":""}]}';
+
+      pendingAiChecks++;
+      const kbSize = (blob.size / 1024).toFixed(1);
+      setAlert('🧠 Harekeler kontrol ediliyor (' + preferredModel + ')...', 'ai');
+      updateExpectedPreview('AI Durumu: ' + kbSize + ' KB ses <strong>' + escapeHtml(preferredModel) + '</strong> modeline gönderildi, bekleniyor...');
+
+      try {
+        const base64Audio = await blobToBase64(blob);
+        const bodyStr = JSON.stringify({
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                { text: promptText },
+                { inlineData: { mimeType: cleanMime, data: base64Audio } }
+              ]
+            }
+          ],
+          generationConfig: {
+            temperature: 0.0,
+            responseMimeType: 'application/json'
+          }
+        });
+
+        const res = await fetchWithTimeout(buildGeminiUrl(preferredModel), {
+          method: 'POST',
+          headers: buildGeminiHeaders(apiKey),
+          body: bodyStr
+        }, 15000);
+
+        if (capturedPage !== currentPage) return;
+
+        if (!res.ok) {
+          const errData = await res.json().catch(function() { return {}; });
+          const msg = (errData && errData.error && errData.error.message) ? errData.error.message : ('HTTP ' + res.status);
+          setAlert('❌ API Hatası (' + res.status + '): ' + msg, 'err');
+          updateExpectedPreview('AI Hatası (' + res.status + ' — ' + escapeHtml(preferredModel) + '): ' + escapeHtml(msg));
+          return;
+        }
+
+        const data = await res.json();
+        let rawText = '';
+        if (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
+          rawText = data.candidates[0].content.parts[0].text || '';
+        }
+        const cleanedJson = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        const result = JSON.parse(cleanedJson);
+
+        applyLiveGeminiFeedback(result, preferredModel);
+      } catch (e) {
+        if (capturedPage !== currentPage) return;
+        const errMsg = (e && e.name === 'AbortError')
+          ? 'Zaman aşımı (15 sn). İnternet bağlantınızı kontrol edin.'
+          : ('Analiz hatası: ' + (e && e.message ? e.message : 'Bilinmeyen hata'));
+        setAlert('⚠️ ' + errMsg, 'warn');
+        updateExpectedPreview('AI Durumu: ' + escapeHtml(errMsg));
+      } finally {
+        pendingAiChecks = Math.max(0, pendingAiChecks - 1);
+      }
+    }
+
+    function applyLiveGeminiFeedback(result, usedModel) {
+      const heardFull = (result && result.heard_full_arabic) ? String(result.heard_full_arabic).trim() : '';
+      const auditList = (result && Array.isArray(result.word_by_word_audit)) ? result.word_by_word_audit : [];
+
+      if (!result || result.recited === false || auditList.length === 0) {
+        setAlert('🎙️ Ses kaydında okuma seçilemedi, okumaya devam edebilirsiniz.', 'warn');
+        updateExpectedPreview('AI (' + escapeHtml(usedModel) + '): Net ayet seçilemedi.' + (heardFull ? ' Duyulan: <span class="transcript-ar">' + escapeHtml(heardFull) + '</span>' : ''));
+        return;
+      }
+
+      const validAudit = auditList
+        .map(function(item) {
+          return {
+            word_index: parseInt(item.word_index, 10),
+            ayah_number: item.ayah_number,
+            expected: item.expected || '',
+            heard: item.heard_with_harakat || '',
+            is_correct: item.is_correct === true,
+            reason: item.reason_tr || ''
+          };
+        })
+        .filter(function(item) { return !isNaN(item.word_index) && item.word_index >= 0 && item.word_index < wordsData.length; })
+        .sort(function(a, b) { return a.word_index - b.word_index; });
+
+      if (validAudit.length === 0) {
+        updateExpectedPreview('AI (' + escapeHtml(usedModel) + ') Duyulan: <span class="transcript-ar">' + escapeHtml(heardFull) + '</span> (Bu sayfayla eşleşmedi)');
+        return;
+      }
+
+      const errors = validAudit.filter(function(item) { return !item.is_correct; });
+      const diagHtml = 'Duyulan (' + escapeHtml(usedModel) + '): <span class="transcript-ar">' + escapeHtml(heardFull || validAudit.map(function(x) { return x.heard; }).join(' ')) + '</span>';
+
+      if (errors.length === 0) {
+        const firstIdx = validAudit[0].word_index;
+        const lastIdx = validAudit[validAudit.length - 1].word_index;
+        for (let i = firstIdx; i <= lastIdx; i++) markWordAsVerified(wordsData[i], true);
+        playBeep(560, 0.12);
+        hideAiReport();
+        findNextPendingIndex(Math.max(currentIndex, lastIdx + 1));
+        segmentStartWordIdx = currentIndex;
+        updateProgress();
+        updateExpectedPreview(diagHtml + ' • <strong>✓ Hareke doğru</strong>');
+        if (currentIndex < wordsData.length) {
+          setAlert('✅ Doğru okuma (' + wordsData[lastIdx].ayahInSurah + '. Ayet onaylandı) — Devam edebilirsiniz...', 'ok');
+        }
+      } else {
+        const firstIdx = validAudit[0].word_index;
+        const firstErr = errors[0];
+        const firstErrorIdx = firstErr.word_index;
+
+        for (let i = firstIdx; i < firstErrorIdx; i++) markWordAsVerified(wordsData[i], true);
+
+        errors.forEach(function(err) {
+          const w = wordsData[err.word_index];
+          w.hadError = true;
+          w.verified = false;
+          w.el.classList.remove('hidden', 'open-pending', 'open-verified');
+          w.el.classList.add('revealed', 'error');
+        });
+
+        triggerErrorFeedback();
+        findNextPendingIndex(firstErrorIdx);
+        segmentStartWordIdx = firstErrorIdx;
+        updateProgress();
+        updateExpectedPreview(diagHtml + ' • <strong style="color:#dc2626;">⚠️ ' + errors.length + ' Hata</strong>');
+        showAiReport(errors, result.summary_tr, heardFull);
+
+        const errWord = wordsData[firstErrorIdx];
+        const reasonPart = firstErr.reason ? (' (' + firstErr.reason + ')') : '';
+        setAlert('⚠️ HAREKE HATASI — ' + errWord.ayahInSurah + '. Ayet: ' + errWord.text + reasonPart + '. Doğru okuyun!', 'err');
+      }
+    }
+
+    // ==================== KESİNTİSİZ SESLİ TİLAVET ====================
+
+    function pad3(n) {
+      let s = String(n);
+      while (s.length < 3) s = '0' + s;
+      return s;
+    }
+
+    function buildEveryAyahUrl(folder, surahNum, ayahInSurah) {
+      return 'https://everyayah.com/data/' + folder + '/' + pad3(surahNum) + pad3(ayahInSurah) + '.mp3';
+    }
+
+    function getSelectedReciterLabel() {
+      const sel = document.getElementById('reciterSelect');
+      const opt = sel.options[sel.selectedIndex];
+      if (!opt) return '';
+      const parts = opt.text.split('—');
+      return parts.length > 1 ? parts[1].trim() : opt.text;
+    }
+
+    function toggleFullPageRecitation() {
+      if (isPlayingAudio) stopRecitation();
+      else startFullPageRecitation();
+    }
+
+    function startFullPageRecitation() {
+      stopAllAudioAndMic();
+      if (pageAyahs.length === 0) return;
+
+      isPlayingAudio = true;
+      isFromAyahPlay = false;
+
+      const btn = document.getElementById('audioBtn');
+      btn.classList.add('audio-playing');
+      document.getElementById('audioLabel').textContent = 'Durdur';
+
+      const selectedVal = document.getElementById('reciterSelect').value;
+      const pageFolder = selectedVal.split('|')[0];
+      const fullPageUrl = 'https://everyayah.com/data/' + pageFolder + '/PageMp3s/Page' + pad3(currentPage) + '.mp3';
+
+      const reciterLabel = getSelectedReciterLabel();
+      setAlert('🔊 Kesintisiz Sayfa Tilaveti (' + reciterLabel + ' — Sayfa ' + currentPage + ')', 'ok');
+
+      const totalChars = pageAyahs.reduce(function(sum, a) { return sum + (a.text ? a.text.length : 0); }, 0);
+      let cumulativeRatio = 0;
+      const ayahTimeRanges = pageAyahs.map(function(ayah, idx) {
+        const startRatio = cumulativeRatio;
+        cumulativeRatio += (ayah.text ? ayah.text.length : 1) / (totalChars || 1);
+        return { ayah: ayah, idx: idx, startRatio: startRatio, endRatio: cumulativeRatio };
+      });
+
+      let lastHighlightedIdx = -1;
+      audioPlayer.onerror = null;
+      audioPlayer.onended = null;
+      audioPlayer.ontimeupdate = function() {
+        if (!isPlayingAudio || isFromAyahPlay || !audioPlayer.duration) return;
+        const progressRatio = audioPlayer.currentTime / audioPlayer.duration;
+        let currentRange = ayahTimeRanges[ayahTimeRanges.length - 1];
+        for (let i = 0; i < ayahTimeRanges.length; i++) {
+          if (progressRatio >= ayahTimeRanges[i].startRatio && progressRatio <= ayahTimeRanges[i].endRatio) {
+            currentRange = ayahTimeRanges[i];
+            break;
+          }
+        }
+        if (currentRange && currentRange.idx !== lastHighlightedIdx) {
+          lastHighlightedIdx = currentRange.idx;
+          highlightActiveAyah(currentRange.ayah.number, 'reciter');
+          setAlert('🔊 ' + reciterLabel + ': ' + currentRange.ayah.surah.name + ' (' + currentRange.ayah.numberInSurah + '. Ayet)', 'ok');
+        }
+      };
+
+      audioPlayer.onended = async function() {
+        if (!isPlayingAudio) return;
+        if (loopSingleAyah) {
+          lastHighlightedIdx = -1;
+          audioPlayer.currentTime = 0;
+          applyAudioSpeed();
+          audioPlayer.play().catch(function(){});
+        } else if (autoNextPage && currentPage < 604) {
+          setAlert('Sayfa ' + currentPage + ' tamamlandı, Sayfa ' + (currentPage + 1) + '\'e geçiliyor...', 'ok');
+          await loadPage(currentPage + 1);
+          startFullPageRecitation();
+        } else {
+          stopRecitation();
+          setAlert('Sayfa ' + currentPage + ' tilaveti tamamlandı.', 'ok');
+        }
+      };
+
+      audioPlayer.onerror = function() {
+        if (!isPlayingAudio || isFromAyahPlay) return;
+        audioPlayer.onerror = null;
+        startRecitationFromAyah(0);
+      };
+
+      audioPlayer.src = fullPageUrl;
+      applyAudioSpeed();
+      audioPlayer.play().catch(function() { if (isPlayingAudio && !isFromAyahPlay) startRecitationFromAyah(0); });
+    }
+
+    function startRecitationFromAyah(ayahIdx) {
+      stopAllAudioAndMic();
+      if (pageAyahs.length === 0) return;
+
+      isPlayingAudio = true;
+      isFromAyahPlay = true;
+      currentAudioAyahIdx = ayahIdx;
+
+      const btn = document.getElementById('audioBtn');
+      btn.classList.add('audio-playing');
+      document.getElementById('audioLabel').textContent = 'Durdur';
+      playAyahSequenceStep();
+    }
+
+    async function playAyahSequenceStep() {
+      if (!isPlayingAudio) return;
+      if (currentAudioAyahIdx >= pageAyahs.length) {
+        if (autoNextPage && !loopSingleAyah && currentPage < 604) {
+          setAlert('Sayfa ' + currentPage + ' bitti, Sayfa ' + (currentPage + 1) + '\'e geçiliyor...', 'ok');
+          await loadPage(currentPage + 1);
+          startFullPageRecitation();
+          return;
+        }
+        stopRecitation();
+        setAlert('Tilavet tamamlandı.', 'ok');
+        return;
+      }
+
+      const ayah = pageAyahs[currentAudioAyahIdx];
+      const selectedVal = document.getElementById('reciterSelect').value.split('|');
+      const folder = selectedVal[0];
+      const fallbackId = selectedVal[1];
+      const primaryUrl = buildEveryAyahUrl(folder, ayah.surah.number, ayah.numberInSurah);
+      const backupUrl = 'https://cdn.islamic.network/quran/audio/128/' + fallbackId + '/' + ayah.number + '.mp3';
+
+      if (!loopSingleAyah && currentAudioAyahIdx + 1 < pageAyahs.length) {
+        const nextAyah = pageAyahs[currentAudioAyahIdx + 1];
+        cachePreloader.src = buildEveryAyahUrl(folder, nextAyah.surah.number, nextAyah.numberInSurah);
+        try { cachePreloader.load(); } catch (e) {}
+      }
+
+      highlightActiveAyah(ayah.number, 'reciter');
+      const reciterLabel = getSelectedReciterLabel();
+      setAlert('🔊 ' + reciterLabel + ': ' + ayah.surah.name + ' (' + ayah.numberInSurah + '. Ayet)' + (loopSingleAyah ? ' [Tek Ayet Döngüsü]' : ''), 'ok');
+
+      let triedBackup = false;
+      audioPlayer.onerror = function() {
+        if (!isPlayingAudio) return;
+        if (!triedBackup) {
+          triedBackup = true;
+          audioPlayer.src = backupUrl;
+          applyAudioSpeed();
+          audioPlayer.play().catch(function() { stopRecitation(); });
+        } else {
+          setAlert('Ses dosyasına ulaşılamadı.', 'err');
+          stopRecitation();
+        }
+      };
+
+      audioPlayer.onended = function() {
+        if (!isPlayingAudio) return;
+        if (loopSingleAyah) {
+          audioPlayer.currentTime = 0;
+          applyAudioSpeed();
+          audioPlayer.play().catch(function(){});
+        } else {
+          currentAudioAyahIdx++;
+          playAyahSequenceStep();
+        }
+      };
+
+      audioPlayer.src = primaryUrl;
+      applyAudioSpeed();
+      audioPlayer.play().catch(function() {
+        if (!triedBackup && isPlayingAudio) {
+          triedBackup = true;
+          audioPlayer.src = backupUrl;
+          applyAudioSpeed();
+          audioPlayer.play().catch(function() { stopRecitation(); });
+        }
+      });
+    }
+
+    function stopRecitation() {
+      isPlayingAudio = false;
+      isFromAyahPlay = false;
+      audioPlayer.ontimeupdate = null;
+      audioPlayer.onended = null;
+      audioPlayer.onerror = null;
+      audioPlayer.pause();
+      try { audioPlayer.currentTime = 0; } catch (e) {}
+      clearAyahHighlights();
+      const btn = document.getElementById('audioBtn');
+      if (btn) {
+        btn.classList.remove('audio-playing');
+        document.getElementById('audioLabel').textContent = 'Dinle';
+      }
+    }
+
+    function showMicBlockedExplanation() {
+      const env = getEnvironmentState();
+      if (env.insecureMobile) {
+        setAlert(
+          isIOS
+            ? 'WhatsApp içindeki HTML dosya önizlemesi iPhone mikrofonunu engeller. Netlify bağlantısını Safari ile açın.'
+            : 'WhatsApp içindeki HTML dosya önizlemesi Android mikrofonunu engeller. Netlify bağlantısını Chrome ile açın.',
+          'err'
+        );
+      } else {
+        setAlert(
+          isIOS
+            ? 'Mikrofon izni kapalı. Safari adres çubuğundaki "aA → Web Sitesi Ayarları → Mikrofon: İzin Ver" ayarını açın.'
+            : 'Mikrofon izni kapalı. Adres çubuğunun solundaki kilit/ayar simgesinden Mikrofon iznini açıp sayfayı yenileyin.',
+          'err'
+        );
+      }
+    }
+
+    // ==================== SAYFA BULUCU & TARAYICI HIZLI TAKİP ====================
+
+    function toggleAutoPageFinder() {
+      const btn = document.getElementById('finderBtn');
+      const lbl = document.getElementById('finderLabel');
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) { showMicBlockedExplanation(); return; }
+
+      if (isFindingPage) { stopAutoPageFinder(); setAlert('Sayfa arama iptal edildi.', 'info'); return; }
+      stopAllAudioAndMic();
+
+      finderRecognition = new SpeechRecognition();
+      finderRecognition.lang = 'ar-SA';
+      finderRecognition.continuous = !isAndroid;
+      finderRecognition.interimResults = true;
+      let alreadyMatched = false;
+
+      finderRecognition.onstart = function() {
+        isFindingPage = true;
+        btn.classList.add('finding');
+        lbl.textContent = 'Dinleniyor...';
+        setAlert('🔍 Kaldığınız yerden bir ayet okuyun, sayfanızı otomatik açayım...', 'find');
+      };
+
+      finderRecognition.onresult = function(event) {
+        if (alreadyMatched) return;
+        const transcript = event.results[event.results.length - 1][0].transcript.trim();
+        document.getElementById('transcriptBox').textContent = 'Aranan ifade: ' + transcript;
+        const words = transcript.split(/\s+/).filter(function(w) { return w.length > 1; });
+        if (words.length >= 2) {
+          clearTimeout(searchTimeout);
+          searchTimeout = setTimeout(async function() {
+            if (alreadyMatched) return;
+            const found = await searchQuranAndJump(transcript);
+            if (found) { alreadyMatched = true; stopAutoPageFinder(); }
+          }, 650);
+        }
+      };
+
+      finderRecognition.onerror = function(e) {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') showMicBlockedExplanation();
+        stopAutoPageFinder();
+      };
+
+      finderRecognition.onend = function() {
+        if (isFindingPage && !alreadyMatched) {
+          setTimeout(function() { if (isFindingPage && !alreadyMatched) try { finderRecognition.start(); } catch (e) {} }, 200);
+        }
+      };
+
+      try { finderRecognition.start(); } catch (e) { showMicBlockedExplanation(); }
+    }
+
+    function stopAutoPageFinder() {
+      isFindingPage = false;
+      clearTimeout(searchTimeout);
+      if (finderRecognition) { try { finderRecognition.stop(); } catch (e) {} }
+      const btn = document.getElementById('finderBtn');
+      const lbl = document.getElementById('finderLabel');
+      if (btn) btn.classList.remove('finding');
+      if (lbl) lbl.textContent = 'Sayfayı Bul';
+    }
+
+    async function searchQuranAndJump(rawArabicText, preMatchedWords) {
+      const cleanQuery = normalizeArabic(rawArabicText, true);
+      const queryWords = cleanQuery.split(/\s+/).slice(-5).join(' ');
+      if (queryWords.length < 4) return false;
+
+      setAlert('🔍 Okuduğunuz ayet Kur\'an\'da taranıyor...', 'find');
+      try {
+        const res = await fetchWithTimeout('https://api.alquran.cloud/v1/search/' + encodeURIComponent(queryWords) + '/all/quran-simple-clean', {}, 8000);
+        const json = await res.json();
+        if (json.code === 200 && json.data && json.data.matches && json.data.matches.length > 0) {
+          const globalAyahNumber = json.data.matches[0].number;
+          const ayahRes = await fetchWithTimeout('https://api.alquran.cloud/v1/ayah/' + globalAyahNumber + '/quran-uthmani', {}, 8000);
+          const ayahJson = await ayahRes.json();
+          if (ayahJson.code === 200 && ayahJson.data && ayahJson.data.page && ayahJson.data.page !== currentPage) {
+            playBeep(520, 0.16);
+            await loadPage(ayahJson.data.page, true, globalAyahNumber, preMatchedWords || [], isAnyListening());
+            return true;
+          }
+        }
+      } catch (err) {}
+      return false;
+    }
+
+    function changePage(delta) { loadPage(currentPage + delta, false, null, [], isAnyListening()); }
+    function goToJuz(juz) { loadPage(juzStartPages[juz - 1], false, null, [], isAnyListening()); }
+
+    function setMode(mode) {
+      currentMode = mode;
+      savePreferences();
+      document.querySelectorAll('.seg-btn').forEach(function(p) { if (p.id.indexOf('mode-') === 0) p.classList.remove('active'); });
+      document.getElementById('mode-' + mode).classList.add('active');
+      applyMode();
+    }
+
+    function applyMode() {
+      const total = wordsData.length;
+      if (total === 0) return;
+      const edgeCount = Math.max(8, Math.floor(total * 0.16));
+
+      wordsData.forEach(function(w, idx) {
+        w.el.classList.remove('hidden', 'open-pending', 'revealed', 'open-verified', 'current', 'error', 'reciter-active', 'user-active');
+        if (currentMode === 'open') {
+          w.verified = false;
+          w.el.classList.add('open-pending');
+        } else if (currentMode === 'rabita') {
+          if (idx < edgeCount || idx >= total - edgeCount) { w.verified = false; w.el.classList.add('hidden'); }
+          else { w.verified = true; w.el.classList.add('revealed'); }
+        } else {
+          w.verified = false;
+          w.el.classList.add('hidden');
+        }
+      });
+
+      findNextPendingIndex(0);
+      updateProgress();
+      updateExpectedPreview();
+    }
+
+    function findNextPendingIndex(startFrom) {
+      wordsData.forEach(function(w) { w.el.classList.remove('current'); });
+      for (let i = startFrom; i < wordsData.length; i++) {
+        if (!wordsData[i].verified) {
+          currentIndex = i;
+          const targetWord = wordsData[i];
+          targetWord.el.classList.add('current');
+          if (isAnyListening()) highlightActiveAyah(targetWord.ayahNumber, 'user');
+          try { targetWord.el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' }); } catch (e) {}
+          return;
+        }
+      }
+
+      currentIndex = wordsData.length;
+      clearAyahHighlights();
+
+      if (autoNextPage && currentPage < 604 && !isTransitioningPage) {
+        isTransitioningPage = true;
+        playBeep(580, 0.14);
+        setAlert('Maşallah, Sayfa ' + currentPage + ' tamamlandı! Sayfa ' + (currentPage + 1) + '\'e geçiliyor...', 'ok');
+        setTimeout(function() { loadPage(currentPage + 1, false, null, [], isAnyListening()); }, 950);
+      } else {
+        setAlert('Maşallah, sayfa tamamlandı!', 'ok');
+      }
+    }
+
+    function updateProgress() {
+      const done = wordsData.filter(function(w) { return w.verified; }).length;
+      document.getElementById('progressText').textContent = done + ' / ' + wordsData.length;
+    }
+
+    function giveHint() {
+      if (currentIndex >= wordsData.length) return;
+      const w = wordsData[currentIndex];
+      w.hadError = true;
+      w.el.classList.remove('hidden');
+      w.el.classList.add('revealed');
+      setTimeout(function() { if (!w.verified && currentMode !== 'open') { w.el.classList.remove('revealed'); w.el.classList.add('hidden'); } }, 1500);
+    }
+
+    function repeatMistakes() {
+      const mistakes = wordsData.filter(function(w) { return w.hadError; });
+      if (mistakes.length === 0) { setAlert('Bu sayfada işaretli bir hatanız bulunmuyor.', 'ok'); return; }
+      hideAiReport();
+      wordsData.forEach(function(w) {
+        w.el.classList.remove('hidden', 'open-pending', 'revealed', 'open-verified', 'current', 'error');
+        if (w.hadError) { w.verified = false; w.hadError = false; w.el.classList.add(currentMode === 'open' ? 'open-pending' : 'hidden'); }
+        else { w.verified = true; w.el.classList.add('revealed'); }
+      });
+      findNextPendingIndex(0);
+      updateProgress();
+      setAlert('Hata yapılan ' + mistakes.length + ' kelime tekrar için hazırlandı.', 'warn');
+    }
+
+    function resetPage() {
+      stopRecitation();
+      hideAiReport();
+      wordsData.forEach(function(w) { w.hadError = false; });
+      applyMode();
+      segmentStartWordIdx = currentIndex;
+      setAlert('Sayfa sıfırlandı.', 'info');
+    }
+
+    function toggleSingleLoop() {
+      loopSingleAyah = !loopSingleAyah;
+      const btn = document.getElementById('loopBtn');
+      const lbl = document.getElementById('loopLabel');
+      btn.classList.toggle('loop-on', loopSingleAyah);
+      lbl.textContent = loopSingleAyah ? 'Tek Ayet Tekrarı: Açık' : 'Tek Ayet Tekrarı: Kapalı';
+      setAlert(loopSingleAyah ? 'Tek ayet tekrar modu açık.' : 'Tek ayet tekrar modu kapatıldı.', loopSingleAyah ? 'warn' : 'info');
+    }
+
+    async function alignSpokenWords(words, isFinal) {
+      if (isAutoSwitchingPage || isTransitioningPage || wordsData.length === 0 || currentIndex >= wordsData.length) return;
+
+      const strict = (sensitivityMode === 'strict');
+      const maxLookahead = strict ? 1 : 4;
+      let anyMatchedInPass = false;
+      let i = consumedWordIdx;
+
+      while (i < words.length && currentIndex < wordsData.length && !isTransitioningPage) {
+        const spokenWord = words[i];
+        const target = wordsData[currentIndex];
+
+        if (isWordMatch(spokenWord, target, strict)) {
+          markWordAsVerified(target, true);
+          findNextPendingIndex(currentIndex + 1);
+          updateProgress();
+          consumedWordIdx = i + 1;
+          i++;
+          anyMatchedInPass = true;
+          mismatchBuffer = [];
+          setAlert('✓ Takip ediliyor (' + target.ayahInSurah + '. Ayet)...', 'ok');
+          continue;
+        }
+
+        if (i + 1 < words.length && isWordMatch(words[i] + words[i + 1], target, strict)) {
+          markWordAsVerified(target, true);
+          findNextPendingIndex(currentIndex + 1);
+          updateProgress();
+          consumedWordIdx = i + 2;
+          i += 2;
+          anyMatchedInPass = true;
+          mismatchBuffer = [];
+          continue;
+        }
+
+        if (currentIndex + 1 < wordsData.length) {
+          const nextTarget = wordsData[currentIndex + 1];
+          if (isWordMatch(spokenWord, buildTargetProfile(target.text + nextTarget.text), strict)) {
+            markWordAsVerified(target, true);
+            markWordAsVerified(nextTarget, true);
+            findNextPendingIndex(currentIndex + 2);
+            updateProgress();
+            consumedWordIdx = i + 1;
+            i++;
+            anyMatchedInPass = true;
+            mismatchBuffer = [];
+            continue;
+          }
+        }
+
+        let jumpedOffset = 0;
+        for (let offset = 1; offset <= maxLookahead; offset++) {
+          if (currentIndex + offset >= wordsData.length) break;
+          const aheadTarget = wordsData[currentIndex + offset];
+          if (!isWordMatch(spokenWord, aheadTarget, true)) continue;
+          const hasNextConfirmation = (i + 1 < words.length && currentIndex + offset + 1 < wordsData.length) &&
+            isWordMatch(words[i + 1], wordsData[currentIndex + offset + 1], false);
+          if (strict ? hasNextConfirmation : (aheadTarget.cleanNoDagger.length >= 3 || hasNextConfirmation)) {
+            jumpedOffset = offset;
+            break;
+          }
+        }
+
+        if (jumpedOffset > 0) {
+          for (let k = 0; k <= jumpedOffset; k++) markWordAsVerified(wordsData[currentIndex + k], true);
+          findNextPendingIndex(currentIndex + jumpedOffset + 1);
+          updateProgress();
+          consumedWordIdx = i + 1;
+          i++;
+          anyMatchedInPass = true;
+          mismatchBuffer = [];
+          continue;
+        }
+
+        i++;
+      }
+
+      updateExpectedPreview('Algılanan (Tarayıcı): <span class="transcript-ar">' + escapeHtml(words.join(' ')) + '</span>');
+
+      if (isFinal && !anyMatchedInPass && consumedWordIdx < words.length && currentIndex < wordsData.length) {
+        const unmatchedSlice = words.slice(consumedWordIdx);
+        consumedWordIdx = words.length;
+
+        if (isOnlyIstiadhaOrOutro(unmatchedSlice)) {
+          setAlert('Eûzü algılandı, ayetten okumaya devam edebilirsiniz...', 'info');
+          return;
+        }
+
+        if (currentIndex <= 3) {
+          const sliceClean = unmatchedSlice.map(function(w) { return normalizeArabic(w, true); }).filter(Boolean);
+          const firstWindow = wordsData.slice(0, 15);
+          const anyOnPage = sliceClean.some(function(sw) {
+            return firstWindow.some(function(w) { return isWordMatch(sw, w, false); });
+          });
+          if (!anyOnPage) {
+            mismatchBuffer = mismatchBuffer.concat(sliceClean);
+            if (mismatchBuffer.length >= 3) {
+              isAutoSwitchingPage = true;
+              const phrase = mismatchBuffer.slice(-5).join(' ');
+              const jumped = await searchQuranAndJump(phrase, mismatchBuffer.slice(-5));
+              isAutoSwitchingPage = false;
+              mismatchBuffer = [];
+              if (jumped) return;
+            }
+          }
+        }
+
+        const sig = currentIndex + ':' + unmatchedSlice.join('_');
+        if (sig !== lastErrorSignature) {
+          lastErrorSignature = sig;
+          const target = wordsData[currentIndex];
+          target.hadError = true;
+          target.el.classList.remove('open-pending', 'open-verified');
+          target.el.classList.add('error');
+          triggerErrorFeedback();
+          setAlert('⚠️ Eşleşmeyen okuma (' + target.ayahInSurah + '. Ayet — Beklenen: ' + target.text + ').', 'err');
+        }
+      }
+    }
+
+    function toggleMic() {
+      if (checkEngine === 'gemini') {
+        if (isGeminiLiveActive) stopGeminiLiveEngine();
+        else startGeminiLiveEngine();
+      } else {
+        if (isListeningBrowser) stopBrowserMicEngine();
+        else startBrowserMicEngine();
+      }
+    }
+
+    function stopBrowserMicEngine(silent) {
+      isListeningBrowser = false;
+      clearTimeout(restartTimer);
+      activeResultIdx = -1;
+      consumedWordIdx = 0;
+      mismatchBuffer = [];
+      if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
+      if (!silent) {
+        resetMicButtonAppearance();
+        clearAyahHighlights();
+        setAlert('Dinleme durduruldu.', 'info');
+      }
+    }
+
+    function startBrowserMicEngine() {
+      stopAllAudioAndMic();
+      const env = getEnvironmentState();
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition || env.insecureMobile) { showMicBlockedExplanation(); return; }
+
+      const btn = document.getElementById('micBtn');
+      const icon = document.getElementById('micIcon');
+      const lbl = document.getElementById('micLabel');
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ar-SA';
+      recognition.continuous = !isAndroid;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      activeResultIdx = -1;
+      consumedWordIdx = 0;
+      lastErrorSignature = '';
+
+      recognition.onstart = function() {
+        isListeningBrowser = true;
+        btn.classList.remove('ai-mode');
+        btn.classList.add('listening');
+        icon.textContent = '⏹️';
+        lbl.textContent = 'Durdur';
+        if (currentIndex < wordsData.length) highlightActiveAyah(wordsData[currentIndex].ayahNumber, 'user');
+        updateExpectedPreview();
+        setAlert('🎙️ Dinleniyor... Okumaya başlayabilirsiniz.', 'ok');
+      };
+
+      recognition.onresult = function(event) {
+        const startIdx = Math.max(0, event.resultIndex || 0);
+        for (let rIdx = startIdx; rIdx < event.results.length; rIdx++) {
+          if (rIdx !== activeResultIdx) { activeResultIdx = rIdx; consumedWordIdx = 0; lastErrorSignature = ''; }
+          const res = event.results[rIdx];
+          const words = res[0].transcript.trim().split(/\s+/).filter(Boolean);
+          if (words.length < consumedWordIdx) consumedWordIdx = Math.max(0, words.length - 1);
+          alignSpokenWords(words, res.isFinal);
+        }
+      };
+
+      recognition.onerror = function(e) {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          stopBrowserMicEngine(true);
+          resetMicButtonAppearance();
+          clearAyahHighlights();
+          showMicBlockedExplanation();
+        }
+      };
+
+      recognition.onend = function() {
+        if (isListeningBrowser) {
+          activeResultIdx = -1;
+          consumedWordIdx = 0;
+          clearTimeout(restartTimer);
+          restartTimer = setTimeout(function() {
+            if (!isListeningBrowser) return;
+            try { recognition.start(); } catch (e) {
+              if (isIOS) { stopBrowserMicEngine(true); resetMicButtonAppearance(); setAlert('Dinleme durakladı. Devam etmek için "Dinlet"e dokunun.', 'warn'); }
+            }
+          }, 200);
+        }
+      };
+
+      try { recognition.start(); } catch (e) { showMicBlockedExplanation(); }
+    }
+
+    (function initApp() {
+      const env = getEnvironmentState();
+      if (env.insecureMobile) {
+        const banner = document.getElementById('envBanner');
+        document.getElementById('envBannerText').innerHTML = isIOS
+          ? '<strong>WhatsApp Dosya Görünümü:</strong> Yerel HTML dosyasında iPhone mikrofonu çalışmaz. Mikrofon için <strong>Netlify bağlantınızı Safari</strong> ile açın.'
+          : '<strong>WhatsApp Dosya Görünümü:</strong> Yerel HTML dosyasında Android mikrofonu çalışmaz. Mikrofon için <strong>Netlify bağlantınızı Chrome</strong> ile açın.';
+        banner.classList.add('show');
+      }
+
+      let savedPage = 1;
+      const p = safeGetItem('mushaf_last_page');
+      const r = safeGetItem('mushaf_reciter');
+      const s = safeGetItem('mushaf_speed_idx');
+      const m = safeGetItem('mushaf_mode');
+      const a = safeGetItem('mushaf_auto_next');
+      const f = safeGetItem('mushaf_font_size');
+      const sens = safeGetItem('mushaf_sensitivity');
+      const eng = safeGetItem('mushaf_engine');
+      const savedKey = getSavedGeminiKey();
+      const savedModel = safeGetItem('mushaf_gemini_model');
+      const cachedModelsStr = safeGetItem('mushaf_gemini_models_cache');
+
+      if (cachedModelsStr) {
+        try {
+          const arr = JSON.parse(cachedModelsStr);
+          if (Array.isArray(arr) && arr.length > 0) populateModelDropdown(arr, savedModel || '');
+        } catch (e) {}
+      }
+
+      if (p) savedPage = parseInt(p, 10) || 1;
+      if (savedKey) document.getElementById('geminiKeyInput').value = savedKey;
+
+      const modelSel = document.getElementById('geminiModelSelect');
+      if (savedModel && Array.from(modelSel.options).some(function(opt) { return opt.value === savedModel; })) modelSel.value = savedModel;
+
+      const reciterSel = document.getElementById('reciterSelect');
+      if (r && Array.from(reciterSel.options).some(function(opt) { return opt.value === r; })) reciterSel.value = r;
+
+      if (s !== null) {
+        const ps = parseInt(s, 10);
+        if (!isNaN(ps) && ps >= 0 && ps < speedLevels.length) currentSpeedIdx = ps;
+      }
+      if (a !== null) autoNextPage = (a === '1');
+      if (f !== null) {
+        const pf = parseInt(f, 10);
+        if (!isNaN(pf) && pf >= 22 && pf <= 46) {
+          currentFontSize = pf;
+          document.documentElement.style.setProperty('--quran-font-size', currentFontSize + 'px');
+        }
+      }
+      if (sens && (sens === 'smooth' || sens === 'strict')) {
+        sensitivityMode = sens;
+        document.getElementById('sens-smooth').classList.toggle('active', sens === 'smooth');
+        document.getElementById('sens-strict').classList.toggle('active', sens === 'strict');
+      }
+      if (eng && (eng === 'gemini' || eng === 'browser')) checkEngine = eng;
+      if (m && (m === 'hidden' || m === 'rabita' || m === 'open')) {
+        currentMode = m;
+        document.querySelectorAll('.seg-btn').forEach(function(btn) { if (btn.id.indexOf('mode-') === 0) btn.classList.remove('active'); });
+        document.getElementById('mode-' + m).classList.add('active');
+      }
+
+      updateGeminiKeyStatusUI();
+      updateEngineUI();
+      updateAutoNextUI();
+      applyAudioSpeed();
+      loadPage(savedPage);
+    })();
+  </script>
+</body>
+</html>
