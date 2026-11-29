@@ -164,20 +164,13 @@
 
     .header-right-group { display: flex; align-items: center; gap: 7px; }
 
-    .location-corner-badge {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--emerald);
-      color: #fff;
-      padding: 7px 11px;
-      border-radius: 9px;
+    .seq-tracker-text {
       font-size: 12.5px;
       font-weight: 700;
-      box-shadow: 0 2px 6px rgba(22, 66, 50, 0.2);
+      color: var(--emerald);
+      padding: 0 4px;
       white-space: nowrap;
     }
-    .location-corner-badge .sep { color: var(--gold); font-weight: 400; }
 
     .nav-btn {
       width: 34px;
@@ -660,6 +653,14 @@
 
     <div class="drawer-body">
       <div class="drawer-section">
+        <span class="drawer-label">Cüz ve Sayfa Seçimi</span>
+        <div class="drawer-row">
+          <select id="juzSelect" class="control-select" onchange="goToJuz(this.value); closeDrawer();" title="Cüz Seç"></select>
+          <input type="number" id="pageInput" class="page-num-input" min="1" max="604" value="1" onchange="onPageInputChange(this.value); closeDrawer();" title="Sayfa Numarası" />
+        </div>
+      </div>
+
+      <div class="drawer-section">
         <span class="drawer-label">Ses Kontrol Motoru</span>
         <div class="segmented-control">
           <button class="seg-btn" id="engine-browser" onclick="setCheckEngine('browser')">⚡ Hızlı (Tarayıcı)</button>
@@ -703,14 +704,6 @@
       </div>
 
       <div class="drawer-section">
-        <span class="drawer-label">Cüz ve Sayfa Konumu</span>
-        <div class="drawer-row">
-          <select id="juzSelect" class="control-select" onchange="goToJuz(this.value)" title="Cüz Seç"></select>
-          <input type="number" id="pageInput" class="page-num-input" min="1" max="604" value="1" onchange="loadPage(this.value, false, null, [], isAnyListening())" title="Sayfa Numarası" />
-        </div>
-      </div>
-
-      <div class="drawer-section">
         <span class="drawer-label">Makam ve Kari Seçimi</span>
         <select id="reciterSelect" class="control-select" onchange="onReciterChange()" title="Makam ve Kari Seçin">
           <optgroup label="Rast Makamı (Ana Tilavet Makamı)">
@@ -735,7 +728,7 @@
         <span class="drawer-label">Tilavet Hızı & Otomatik Geçiş</span>
         <div class="drawer-action-grid">
           <button class="drawer-btn speed-btn" id="speedBtn" onclick="cyclePlaybackSpeed()">
-            <span>⚡</span><span id="speedLabel">Hız: 1.0x</span>
+            <span>⚡</span><span id="speedLabel">Hız: 1.0x (Temiz)</span>
           </button>
           <button class="drawer-btn auto-on" id="autoNextBtn" onclick="toggleAutoNextPage()">
             <span>⏭️</span><span id="autoNextLabel">Oto-Geçiş: Açık</span>
@@ -782,9 +775,7 @@
       </div>
 
       <div class="header-right-group">
-        <div class="location-corner-badge" id="cornerBadge">
-          <span id="cornerJuz">1. Cüz</span><span class="sep">|</span><span id="cornerPage">Sayfa 1</span>
-        </div>
+        <span class="seq-tracker-text" id="seqTrackerText">Sayfa 1 • 1. Cüz</span>
         <button class="nav-btn" onclick="changePage(-1)" title="Önceki Sayfa">◀</button>
         <button class="nav-btn" onclick="changePage(1)" title="Sonraki Sayfa">▶</button>
       </div>
@@ -798,7 +789,7 @@
 
   <!-- Durum ve İlerleme Şeridi -->
   <div class="status-strip info" id="alertBar">
-    <span id="statusText">Mushaf hazırlanıyor...</span>
+    <span id="statusText">Sayfa 1 • 1. Cüz — Hazırlanıyor...</span>
     <div class="status-right">
       <div class="mic-meter-wrap" id="micMeterWrap" title="Canlı Mikrofon Ses Seviyesi">
         <div class="mic-meter-bar"><div class="mic-meter-fill" id="micMeterFill"></div></div>
@@ -812,14 +803,14 @@
     <div class="mushaf-sheet" id="mushafSheet">
       <div class="mushaf-inner-border">
         <div class="sheet-top-meta">
-          <span id="juzTitle">1. Cüz  •  Sayfa 1</span>
+          <span id="juzTitle">Sayfa 1  •  1. Cüz</span>
           <span id="surahTitle">Yükleniyor...</span>
         </div>
 
         <div class="quran-text" id="quranContainer"></div>
 
         <div class="sheet-bottom-meta">
-          <span class="page-pill" id="pageFooter">1. Cüz — Sayfa 1</span>
+          <span class="page-pill" id="pageFooter">Sayfa 1 — 1. Cüz</span>
         </div>
       </div>
     </div>
@@ -936,13 +927,14 @@
 
     const audioPlayer = new Audio();
     audioPlayer.playsInline = true;
-    const cachePreloader = new Audio();
-    cachePreloader.preload = 'auto';
+    audioPlayer.preload = 'auto';
 
     let isPlayingAudio = false;
-    let isFromAyahPlay = false;
     let loopSingleAyah = false;
     let currentAudioAyahIdx = 0;
+    let currentAyahWords = [];
+    let ayahPlayStartTime = 0;
+    let lastRevealedWordIdxInAyah = -1;
 
     const speedLevels = [0.75, 0.9, 1.0, 1.25, 1.5];
     let currentSpeedIdx = 2;
@@ -968,7 +960,7 @@
       stopAllAudioAndMic();
       if (isInFullscreen()) exitFullscreenSafe();
       window.close();
-      setTimeout(function() { setAlert('Ses ve mikrofon durduruldu. Pencereyi kapatmak için Command (⌘) + W kullanabilirsiniz.', 'info'); }, 180);
+      setTimeout(function() { setAlert('Ses ve mikrofon durduruldu.', 'info'); }, 180);
     }
     function windowMinimizeAction() {
       if (isInFullscreen()) { exitFullscreenSafe(); setAlert('Tam ekrandan çıkıldı.', 'info'); return; }
@@ -1003,11 +995,19 @@
       402, 422, 442, 462, 482, 502, 522, 542, 562, 582
     ];
 
+    function getJuzForPage(pageNum) {
+      let j = 1;
+      for (let i = 0; i < juzStartPages.length; i++) {
+        if (pageNum >= juzStartPages[i]) j = i + 1;
+      }
+      return j;
+    }
+
     const juzSelect = document.getElementById('juzSelect');
     for (let i = 1; i <= 30; i++) {
       const opt = document.createElement('option');
       opt.value = i;
-      opt.textContent = i + '. Cüz';
+      opt.textContent = i + '. Cüz (S. ' + juzStartPages[i - 1] + ')';
       juzSelect.appendChild(opt);
     }
 
@@ -1219,11 +1219,9 @@
     function onReciterChange() {
       savePreferences();
       if (isPlayingAudio) {
-        const wasFromAyah = isFromAyahPlay;
         const resumeIdx = currentAudioAyahIdx;
-        stopRecitation();
-        if (wasFromAyah) startRecitationFromAyah(resumeIdx);
-        else startFullPageRecitation();
+        stopRecitation(true);
+        startRecitationFromAyah(resumeIdx);
       }
     }
 
@@ -1242,16 +1240,15 @@
     }
 
     function applyAudioSpeed() {
-      const rate = speedLevels[currentSpeedIdx];
-      audioPlayer.playbackRate = rate;
-      document.getElementById('speedLabel').textContent = 'Hız: ' + rate.toFixed(rate % 1 === 0 ? 1 : 2) + 'x';
+      currentSpeedIdx = 2;
+      try { audioPlayer.playbackRate = 1.0; } catch (e) {}
+      document.getElementById('speedLabel').textContent = 'Hız: 1.0x (Temiz)';
     }
 
     function cyclePlaybackSpeed() {
-      currentSpeedIdx = (currentSpeedIdx + 1) % speedLevels.length;
       applyAudioSpeed();
       savePreferences();
-      setAlert('Tilavet okuma hızı: ' + speedLevels[currentSpeedIdx] + 'x olarak ayarlandı.', 'info');
+      setAlert('Ses kalitesinin bozulmaması için tilavet hızı 1.0x (doğal kari sesi) olarak sabitlendi.', 'info');
     }
 
     function hideAiReport() { document.getElementById('aiReportCard').classList.remove('show'); }
@@ -1309,6 +1306,20 @@
         .replace(/ة/g, 'ه')
         .replace(/ـ/g, '')
         .replace(/[^\u0621-\u064A]/g, '')
+        .trim();
+    }
+
+    function normalizeForSearch(rawText) {
+      return String(rawText || '')
+        .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ؤ/g, 'و')
+        .replace(/ئ/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .replace(/ـ/g, '')
+        .replace(/[^\u0621-\u064A\s]/g, ' ')
+        .replace(/\s+/g, ' ')
         .trim();
     }
 
@@ -1433,11 +1444,11 @@
       return String(num).replace(/\d/g, function(d) { return digits[d]; });
     }
 
-    function updateLocationBadges(page, juzNum) {
-      document.getElementById('cornerJuz').textContent = juzNum + '. Cüz';
-      document.getElementById('cornerPage').textContent = 'Sayfa ' + page;
-      document.getElementById('juzTitle').textContent = juzNum + '. Cüz  •  Sayfa ' + page;
-      document.getElementById('pageFooter').textContent = juzNum + '. Cüz — Sayfa ' + page;
+    function updateSequentialHeaders(page, juzNum) {
+      const seqStr = 'Sayfa ' + page + '  •  ' + juzNum + '. Cüz';
+      document.getElementById('seqTrackerText').textContent = 'S. ' + page + ' • ' + juzNum + '. Cüz';
+      document.getElementById('juzTitle').textContent = seqStr;
+      document.getElementById('pageFooter').textContent = 'Sayfa ' + page + ' — ' + juzNum + '. Cüz';
     }
 
     function clearAyahHighlights() {
@@ -1456,10 +1467,10 @@
     }
 
     function stopAllAudioAndMic() {
-      if (isListeningBrowser) stopBrowserMicEngine();
-      if (isGeminiLiveActive) stopGeminiLiveEngine();
-      if (isFindingPage) stopAutoPageFinder();
-      if (isPlayingAudio) stopRecitation();
+      if (isListeningBrowser) stopBrowserMicEngine(true);
+      if (isGeminiLiveActive) stopGeminiLiveEngine(true);
+      if (isFindingPage) stopAutoPageFinder(true);
+      if (isPlayingAudio) stopRecitation(true);
     }
 
     function resetSpeechCursors() {
@@ -1472,11 +1483,9 @@
       }
     }
 
-    // ÇİFT SUNUCULU KUR'AN SAYFASI ÇEKİCİ (1: Quran.com v4 -> 2: AlQuran.cloud)
     async function fetchPageAyahsResilient(page) {
       let lastErr = '';
 
-      // Kaynak 1: Quran.com v4 (Cloudflare CDN - iOS & Android'de en kararlı kaynak)
       try {
         const res1 = await fetchWithTimeout(
           'https://api.quran.com/api/v4/verses/by_page/' + page + '?fields=text_uthmani&per_page=50',
@@ -1508,7 +1517,6 @@
         lastErr = 'Quran.com: ' + (e1 && e1.message ? e1.message : 'Bağlantı hatası');
       }
 
-      // Kaynak 2: AlQuran.cloud (Otomatik Yedek)
       try {
         const res2 = await fetchWithTimeout(
           'https://api.alquran.cloud/v1/page/' + page + '/quran-uthmani',
@@ -1530,36 +1538,35 @@
       throw new Error(lastErr || 'Sunuculara ulaşılamadı');
     }
 
-    async function loadPage(page, autoStartMicAfterLoad, targetAyahNumber, preMatchedWords, keepMicActive) {
+    function loadPage(page, autoStartMicAfterLoad, targetAyahNumber, preMatchedWords, keepMicActive) {
       const reqId = ++loadRequestId;
-      stopRecitation();
+      stopRecitation(true);
       hideAiReport();
 
       activeAbortControllers.forEach(function(c) { try { c.abort(); } catch (e) {} });
       activeAbortControllers = [];
       pendingAiChecks = 0;
 
-      page = Math.max(1, Math.min(604, parseInt(page, 10) || 1));
-      currentPage = page;
-      document.getElementById('pageInput').value = page;
+      const parsedPage = parseInt(page, 10);
+      const safePage = Math.max(1, Math.min(604, isNaN(parsedPage) ? 1 : parsedPage));
+      currentPage = safePage;
+      document.getElementById('pageInput').value = safePage;
       savePreferences();
 
       isTransitioningPage = false;
       resetSpeechCursors();
 
-      let juzNum = 1;
-      for (let i = 0; i < juzStartPages.length; i++) if (page >= juzStartPages[i]) juzNum = i + 1;
+      const juzNum = getJuzForPage(safePage);
       juzSelect.value = juzNum;
-      updateLocationBadges(page, juzNum);
+      updateSequentialHeaders(safePage, juzNum);
 
       const container = document.getElementById('quranContainer');
-      container.innerHTML = '<div style="direction:ltr; text-align:center; font-family:inherit; font-size:15px; color:#6e675f; padding:40px 0;">Mushaf sayfası yükleniyor...</div>';
+      container.innerHTML = '<div style="direction:ltr; text-align:center; font-family:inherit; font-size:15px; color:#6e675f; padding:40px 0;">Sayfa ' + safePage + ' • ' + juzNum + '. Cüz yükleniyor...</div>';
       wordsData = [];
       pageAyahs = [];
       currentIndex = 0;
 
-      try {
-        const ayahs = await fetchPageAyahsResilient(page);
+      return fetchPageAyahsResilient(safePage).then(function(ayahs) {
         if (reqId !== loadRequestId) return;
 
         pageAyahs = ayahs;
@@ -1668,13 +1675,13 @@
           segmentStartWordIdx = currentIndex;
           hasSpeechInSegment = false;
           if (currentIndex < wordsData.length) highlightActiveAyah(wordsData[currentIndex].ayahNumber, 'user');
-          setAlert('🎙️ Sayfa ' + page + ' (' + juzNum + '. Cüz) açıldı — Okumaya devam edebilirsiniz...', 'ok');
+          setAlert('Sayfa ' + safePage + ' • ' + juzNum + '. Cüz — Okumaya devam edebilirsiniz...', 'ok');
         } else if (autoStartMicAfterLoad) {
-          setAlert('Sayfa bulundu (' + juzNum + '. Cüz, Sayfa ' + page + ')! Devam etmek için "🎙️ Dinlet"e dokunun.', 'ok');
+          setAlert('✓ Sayfa ' + safePage + ' • ' + juzNum + '. Cüz bulundu ve açıldı!', 'ok');
         } else {
-          setAlert('Sayfa hazır. Okumak için "🎙️ Dinlet", hocadan dinlemek için "🔊 Dinle" butonuna dokunun.', 'info');
+          setAlert('Sayfa ' + safePage + ' • ' + juzNum + '. Cüz hazır.', 'info');
         }
-      } catch (err) {
+      }).catch(function(err) {
         if (reqId !== loadRequestId) return;
         const errDetail = (err && err.message) ? err.message : 'İnternet bağlantısı kurulamadı.';
         container.innerHTML =
@@ -1684,7 +1691,7 @@
           '<button class="retry-btn" onclick="loadPage(currentPage)">🔄 Tekrar Dene</button>' +
           '</div>';
         setAlert('Sayfa yüklenemedi: ' + errDetail, 'err');
-      }
+      });
     }
 
     function updateExpectedPreview(infoHtml) {
@@ -1720,6 +1727,22 @@
       wObj.el.classList.remove('hidden', 'open-pending', 'current', 'error');
       wObj.el.classList.add('revealed');
       if (currentMode === 'open' && showGreenInOpen) wObj.el.classList.add('open-verified');
+    }
+
+    // Kari okurken kelime kelime sırayla kapalı kelimeleri açar ve okunan kelimeyi vurgular
+    function revealSingleReciterWord(wObj) {
+      if (!wObj) return;
+      wObj.verified = true;
+      wObj.el.classList.remove('hidden', 'open-pending', 'error');
+      wObj.el.classList.add('revealed', 'reciter-active');
+      updateProgress();
+    }
+
+    function revealAllRemainingWordsInCurrentAyah() {
+      for (let i = 0; i < currentAyahWords.length; i++) {
+        revealSingleReciterWord(currentAyahWords[i]);
+      }
+      lastRevealedWordIdxInAyah = currentAyahWords.length - 1;
     }
 
     function revealEntireAyah(ayahGlobalNum, ayahInSurah) {
@@ -1765,9 +1788,9 @@
     }
 
     async function startGeminiLiveEngine() {
-      if (isPlayingAudio) stopRecitation();
-      if (isFindingPage) stopAutoPageFinder();
-      if (isListeningBrowser) stopBrowserMicEngine();
+      if (isPlayingAudio) stopRecitation(true);
+      if (isFindingPage) stopAutoPageFinder(true);
+      if (isListeningBrowser) stopBrowserMicEngine(true);
 
       const env = getEnvironmentState();
       if (env.insecureMobile) { showMicBlockedExplanation(); return; }
@@ -1949,7 +1972,7 @@
       try { recRef.stop(); } catch (e) { isFlushingSegment = false; if (restartAfter && isGeminiLiveActive) beginNextGeminiSegment(); }
     }
 
-    function stopGeminiLiveEngine() {
+    function stopGeminiLiveEngine(silent) {
       isGeminiLiveActive = false;
       isFlushingSegment = false;
       clearInterval(vadInterval);
@@ -1976,7 +1999,7 @@
 
       resetMicButtonAppearance();
       clearAyahHighlights();
-      setAlert('Canlı dinleme durduruldu.', 'info');
+      if (!silent) setAlert('Canlı dinleme durduruldu.', 'info');
     }
 
     async function sendLiveChunkToGemini(blob, rawMime, capturedPage, capturedStartIdx) {
@@ -2137,7 +2160,7 @@
       }
     }
 
-    // ==================== KESİNTİSİZ SESLİ TİLAVET ====================
+    // ==================== KELİME-KELİME AÇILAN SESLİ TİLAVET ====================
 
     function pad3(n) {
       let s = String(n);
@@ -2158,148 +2181,137 @@
     }
 
     function toggleFullPageRecitation() {
-      if (isPlayingAudio) stopRecitation();
+      if (isPlayingAudio) stopRecitation(false);
       else startFullPageRecitation();
     }
 
     function startFullPageRecitation() {
-      stopAllAudioAndMic();
-      if (pageAyahs.length === 0) return;
-
-      isPlayingAudio = true;
-      isFromAyahPlay = false;
-
-      const btn = document.getElementById('audioBtn');
-      btn.classList.add('audio-playing');
-      document.getElementById('audioLabel').textContent = 'Durdur';
-
-      const selectedVal = document.getElementById('reciterSelect').value;
-      const pageFolder = selectedVal.split('|')[0];
-      const fullPageUrl = 'https://everyayah.com/data/' + pageFolder + '/PageMp3s/Page' + pad3(currentPage) + '.mp3';
-
-      const reciterLabel = getSelectedReciterLabel();
-      setAlert('🔊 Kesintisiz Sayfa Tilaveti (' + reciterLabel + ' — Sayfa ' + currentPage + ')', 'ok');
-
-      const totalChars = pageAyahs.reduce(function(sum, a) { return sum + (a.text ? a.text.length : 0); }, 0);
-      let cumulativeRatio = 0;
-      const ayahTimeRanges = pageAyahs.map(function(ayah, idx) {
-        const startRatio = cumulativeRatio;
-        cumulativeRatio += (ayah.text ? ayah.text.length : 1) / (totalChars || 1);
-        return { ayah: ayah, idx: idx, startRatio: startRatio, endRatio: cumulativeRatio };
-      });
-
-      let lastHighlightedIdx = -1;
-      audioPlayer.onerror = null;
-      audioPlayer.onended = null;
-      audioPlayer.ontimeupdate = function() {
-        if (!isPlayingAudio || isFromAyahPlay || !audioPlayer.duration) return;
-        const progressRatio = audioPlayer.currentTime / audioPlayer.duration;
-        let currentRange = ayahTimeRanges[ayahTimeRanges.length - 1];
-        for (let i = 0; i < ayahTimeRanges.length; i++) {
-          if (progressRatio >= ayahTimeRanges[i].startRatio && progressRatio <= ayahTimeRanges[i].endRatio) {
-            currentRange = ayahTimeRanges[i];
-            break;
-          }
-        }
-        if (currentRange && currentRange.idx !== lastHighlightedIdx) {
-          lastHighlightedIdx = currentRange.idx;
-          highlightActiveAyah(currentRange.ayah.number, 'reciter');
-          setAlert('🔊 ' + reciterLabel + ': ' + currentRange.ayah.surah.name + ' (' + currentRange.ayah.numberInSurah + '. Ayet)', 'ok');
-        }
-      };
-
-      audioPlayer.onended = async function() {
-        if (!isPlayingAudio) return;
-        if (loopSingleAyah) {
-          lastHighlightedIdx = -1;
-          audioPlayer.currentTime = 0;
-          applyAudioSpeed();
-          audioPlayer.play().catch(function(){});
-        } else if (autoNextPage && currentPage < 604) {
-          setAlert('Sayfa ' + currentPage + ' tamamlandı, Sayfa ' + (currentPage + 1) + '\'e geçiliyor...', 'ok');
-          await loadPage(currentPage + 1);
-          startFullPageRecitation();
-        } else {
-          stopRecitation();
-          setAlert('Sayfa ' + currentPage + ' tilaveti tamamlandı.', 'ok');
-        }
-      };
-
-      audioPlayer.onerror = function() {
-        if (!isPlayingAudio || isFromAyahPlay) return;
-        audioPlayer.onerror = null;
-        startRecitationFromAyah(0);
-      };
-
-      audioPlayer.src = fullPageUrl;
-      applyAudioSpeed();
-      audioPlayer.play().catch(function() { if (isPlayingAudio && !isFromAyahPlay) startRecitationFromAyah(0); });
+      startRecitationFromAyah(0);
     }
 
     function startRecitationFromAyah(ayahIdx) {
       stopAllAudioAndMic();
-      if (pageAyahs.length === 0) return;
+      if (!pageAyahs || pageAyahs.length === 0) {
+        setAlert('Sayfa ayetleri henüz yüklenmedi.', 'warn');
+        return;
+      }
 
       isPlayingAudio = true;
-      isFromAyahPlay = true;
-      currentAudioAyahIdx = ayahIdx;
+      currentAudioAyahIdx = Math.max(0, Math.min(pageAyahs.length - 1, ayahIdx || 0));
 
       const btn = document.getElementById('audioBtn');
       btn.classList.add('audio-playing');
       document.getElementById('audioLabel').textContent = 'Durdur';
+      applyAudioSpeed();
       playAyahSequenceStep();
     }
 
-    async function playAyahSequenceStep() {
+    function updateReciterWordProgression() {
+      if (!isPlayingAudio || currentAyahWords.length === 0) return;
+
+      let progress = 0;
+      if (!isNaN(audioPlayer.duration) && audioPlayer.duration > 0) {
+        progress = Math.max(0, Math.min(1, audioPlayer.currentTime / audioPlayer.duration));
+      } else {
+        // Duration henüz bilinmiyorsa kelime uzunluklarına göre tahmini akış
+        const estTotalMs = Math.max(1800, currentAyahWords.length * 520);
+        progress = Math.max(0, Math.min(0.95, (Date.now() - ayahPlayStartTime) / estTotalMs));
+      }
+
+      const totalChars = currentAyahWords.reduce(function(sum, w) {
+        return sum + Math.max(2, w.cleanNoDagger.length);
+      }, 0);
+
+      let acc = 0;
+      let targetWordIdx = 0;
+      for (let i = 0; i < currentAyahWords.length; i++) {
+        const weight = Math.max(2, currentAyahWords[i].cleanNoDagger.length) / (totalChars || 1);
+        acc += weight;
+        if (progress >= acc - weight * 0.65) {
+          targetWordIdx = i;
+        }
+      }
+
+      for (let k = lastRevealedWordIdxInAyah + 1; k <= targetWordIdx; k++) {
+        if (k >= 0 && k < currentAyahWords.length) {
+          revealSingleReciterWord(currentAyahWords[k]);
+          lastRevealedWordIdxInAyah = k;
+        }
+      }
+    }
+
+    function playAyahSequenceStep() {
       if (!isPlayingAudio) return;
+
       if (currentAudioAyahIdx >= pageAyahs.length) {
         if (autoNextPage && !loopSingleAyah && currentPage < 604) {
           setAlert('Sayfa ' + currentPage + ' bitti, Sayfa ' + (currentPage + 1) + '\'e geçiliyor...', 'ok');
-          await loadPage(currentPage + 1);
-          startFullPageRecitation();
+          loadPage(currentPage + 1, false, null, [], false).then(function() {
+            if (isPlayingAudio) startFullPageRecitation();
+          });
           return;
         }
-        stopRecitation();
-        setAlert('Tilavet tamamlandı.', 'ok');
+        stopRecitation(true);
+        setAlert('Sayfa ' + currentPage + ' tilaveti tamamlandı.', 'ok');
         return;
       }
 
       const ayah = pageAyahs[currentAudioAyahIdx];
+      currentAyahWords = wordsData.filter(function(w) { return w.ayahNumber === ayah.number; });
+      lastRevealedWordIdxInAyah = -1;
+      ayahPlayStartTime = Date.now();
+
       const selectedVal = document.getElementById('reciterSelect').value.split('|');
       const folder = selectedVal[0];
       const fallbackId = selectedVal[1];
       const primaryUrl = buildEveryAyahUrl(folder, ayah.surah.number, ayah.numberInSurah);
       const backupUrl = 'https://cdn.islamic.network/quran/audio/128/' + fallbackId + '/' + ayah.number + '.mp3';
 
-      if (!loopSingleAyah && currentAudioAyahIdx + 1 < pageAyahs.length) {
-        const nextAyah = pageAyahs[currentAudioAyahIdx + 1];
-        cachePreloader.src = buildEveryAyahUrl(folder, nextAyah.surah.number, nextAyah.numberInSurah);
-        try { cachePreloader.load(); } catch (e) {}
-      }
+      clearAyahHighlights();
+      document.querySelectorAll('.ayah-badge').forEach(function(el) {
+        if (parseInt(el.dataset.ayahNumber, 10) === ayah.number) el.classList.add('active-ayah');
+      });
 
-      highlightActiveAyah(ayah.number, 'reciter');
       const reciterLabel = getSelectedReciterLabel();
       setAlert('🔊 ' + reciterLabel + ': ' + ayah.surah.name + ' (' + ayah.numberInSurah + '. Ayet)' + (loopSingleAyah ? ' [Tek Ayet Döngüsü]' : ''), 'ok');
 
+      // İlk kelimeyi hemen açarak okuma akışını başlat
+      if (currentAyahWords.length > 0) {
+        revealSingleReciterWord(currentAyahWords[0]);
+        lastRevealedWordIdxInAyah = 0;
+      }
+
       let triedBackup = false;
+      audioPlayer.ontimeupdate = function() {
+        updateReciterWordProgression();
+      };
+
       audioPlayer.onerror = function() {
         if (!isPlayingAudio) return;
         if (!triedBackup) {
           triedBackup = true;
+          ayahPlayStartTime = Date.now();
           audioPlayer.src = backupUrl;
-          applyAudioSpeed();
-          audioPlayer.play().catch(function() { stopRecitation(); });
+          try { audioPlayer.playbackRate = 1.0; } catch (e) {}
+          audioPlayer.play().catch(function() { stopRecitation(true); });
         } else {
-          setAlert('Ses dosyasına ulaşılamadı.', 'err');
-          stopRecitation();
+          setAlert('Kari ses dosyasına ulaşılamadı. Başka bir kari seçip tekrar deneyin.', 'err');
+          stopRecitation(true);
         }
       };
 
       audioPlayer.onended = function() {
         if (!isPlayingAudio) return;
+        revealAllRemainingWordsInCurrentAyah();
         if (loopSingleAyah) {
+          lastRevealedWordIdxInAyah = -1;
+          ayahPlayStartTime = Date.now();
+          if (currentAyahWords.length > 0) {
+            revealSingleReciterWord(currentAyahWords[0]);
+            lastRevealedWordIdxInAyah = 0;
+          }
           audioPlayer.currentTime = 0;
-          applyAudioSpeed();
+          try { audioPlayer.playbackRate = 1.0; } catch (e) {}
           audioPlayer.play().catch(function(){});
         } else {
           currentAudioAyahIdx++;
@@ -2307,32 +2319,38 @@
         }
       };
 
+      audioPlayer.pause();
       audioPlayer.src = primaryUrl;
-      applyAudioSpeed();
+      try { audioPlayer.playbackRate = 1.0; } catch (e) {}
+      audioPlayer.load();
       audioPlayer.play().catch(function() {
         if (!triedBackup && isPlayingAudio) {
           triedBackup = true;
+          ayahPlayStartTime = Date.now();
           audioPlayer.src = backupUrl;
-          applyAudioSpeed();
-          audioPlayer.play().catch(function() { stopRecitation(); });
+          try { audioPlayer.playbackRate = 1.0; } catch (e) {}
+          audioPlayer.play().catch(function(){});
         }
       });
     }
 
-    function stopRecitation() {
+    function stopRecitation(silent) {
       isPlayingAudio = false;
-      isFromAyahPlay = false;
+      currentAyahWords = [];
+      lastRevealedWordIdxInAyah = -1;
       audioPlayer.ontimeupdate = null;
       audioPlayer.onended = null;
       audioPlayer.onerror = null;
       audioPlayer.pause();
       try { audioPlayer.currentTime = 0; } catch (e) {}
-      clearAyahHighlights();
+      wordsData.forEach(function(w) { w.el.classList.remove('reciter-active'); });
+      document.querySelectorAll('.ayah-badge').forEach(function(el) { el.classList.remove('active-ayah'); });
       const btn = document.getElementById('audioBtn');
       if (btn) {
         btn.classList.remove('audio-playing');
         document.getElementById('audioLabel').textContent = 'Dinle';
       }
+      if (!silent) setAlert('Tilavet durduruldu.', 'info');
     }
 
     function showMicBlockedExplanation() {
@@ -2340,8 +2358,8 @@
       if (env.insecureMobile) {
         setAlert(
           isIOS
-            ? 'WhatsApp içindeki HTML dosya önizlemesi iPhone mikrofonunu engeller. Netlify bağlantısını Safari ile açın.'
-            : 'WhatsApp içindeki HTML dosya önizlemesi Android mikrofonunu engeller. Netlify bağlantısını Chrome ile açın.',
+            ? 'WhatsApp içindeki HTML dosya önizlemesi iPhone mikrofonunu engeller. Bağlantıyı Safari ile açın.'
+            : 'WhatsApp içindeki HTML dosya önizlemesi Android mikrofonunu engeller. Bağlantıyı Chrome ile açın.',
           'err'
         );
       } else {
@@ -2354,7 +2372,7 @@
       }
     }
 
-    // ==================== SAYFA BULUCU & TARAYICI HIZLI TAKİP ====================
+    // ==================== SAYFA BULUCU (OKUNAN AYETTEN İLGİLİ SAYFAYA GİT) ====================
 
     function toggleAutoPageFinder() {
       const btn = document.getElementById('finderBtn');
@@ -2362,86 +2380,197 @@
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) { showMicBlockedExplanation(); return; }
 
-      if (isFindingPage) { stopAutoPageFinder(); setAlert('Sayfa arama iptal edildi.', 'info'); return; }
+      if (isFindingPage) { stopAutoPageFinder(false); return; }
       stopAllAudioAndMic();
 
       finderRecognition = new SpeechRecognition();
       finderRecognition.lang = 'ar-SA';
       finderRecognition.continuous = !isAndroid;
       finderRecognition.interimResults = true;
+      finderRecognition.maxAlternatives = 3;
+
       let alreadyMatched = false;
+      let isSearchingNow = false;
+      let latestTranscript = '';
 
       finderRecognition.onstart = function() {
         isFindingPage = true;
         btn.classList.add('finding');
-        lbl.textContent = 'Dinleniyor...';
-        setAlert('🔍 Kaldığınız yerden bir ayet okuyun, sayfanızı otomatik açayım...', 'find');
+        lbl.textContent = 'Aranıyor...';
+        setAlert('🔍 Gitmek istediğiniz sayfadaki bir ayeti okuyun, ilgili sayfayı bulup açayım...', 'find');
+        document.getElementById('transcriptBox').innerHTML = 'Sayfa Bulucu: Ayet okumanızı bekliyor... (Durdurmak için tekrar "Sayfayı Bul"a basın)';
       };
 
       finderRecognition.onresult = function(event) {
         if (alreadyMatched) return;
-        const transcript = event.results[event.results.length - 1][0].transcript.trim();
-        document.getElementById('transcriptBox').textContent = 'Aranan ifade: ' + transcript;
-        const words = transcript.split(/\s+/).filter(function(w) { return w.length > 1; });
-        if (words.length >= 2) {
+
+        let combinedBest = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const alt = event.results[i][0];
+          if (alt && alt.transcript) {
+            combinedBest += ' ' + alt.transcript.trim();
+          }
+        }
+        latestTranscript = combinedBest.trim();
+        if (!latestTranscript) return;
+
+        document.getElementById('transcriptBox').innerHTML =
+          'Duyulan İfade: <span class="transcript-ar">' + escapeHtml(latestTranscript) + '</span>';
+
+        const cleanWords = normalizeForSearch(latestTranscript).split(' ').filter(function(w) { return w.length >= 2; });
+        if (cleanWords.length >= 2 && !isSearchingNow) {
           clearTimeout(searchTimeout);
-          searchTimeout = setTimeout(async function() {
-            if (alreadyMatched) return;
-            const found = await searchQuranAndJump(transcript);
-            if (found) { alreadyMatched = true; stopAutoPageFinder(); }
-          }, 650);
+          searchTimeout = setTimeout(function() {
+            if (alreadyMatched || isSearchingNow) return;
+            isSearchingNow = true;
+            searchQuranAndJump(latestTranscript).then(function(found) {
+              isSearchingNow = false;
+              if (found) {
+                alreadyMatched = true;
+                stopAutoPageFinder(true);
+              }
+            }).catch(function() {
+              isSearchingNow = false;
+            });
+          }, 550);
         }
       };
 
       finderRecognition.onerror = function(e) {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') showMicBlockedExplanation();
-        stopAutoPageFinder();
+        if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) {
+          showMicBlockedExplanation();
+          stopAutoPageFinder(true);
+        }
       };
 
       finderRecognition.onend = function() {
         if (isFindingPage && !alreadyMatched) {
-          setTimeout(function() { if (isFindingPage && !alreadyMatched) try { finderRecognition.start(); } catch (e) {} }, 200);
+          if (!isSearchingNow && latestTranscript) {
+            isSearchingNow = true;
+            searchQuranAndJump(latestTranscript).then(function(found) {
+              isSearchingNow = false;
+              if (found) {
+                alreadyMatched = true;
+                stopAutoPageFinder(true);
+              } else if (isFindingPage) {
+                setTimeout(function() {
+                  if (isFindingPage && !alreadyMatched) {
+                    try { finderRecognition.start(); } catch (err) {}
+                  }
+                }, 220);
+              }
+            }).catch(function() {
+              isSearchingNow = false;
+            });
+          } else {
+            setTimeout(function() {
+              if (isFindingPage && !alreadyMatched) {
+                try { finderRecognition.start(); } catch (err) {}
+              }
+            }, 220);
+          }
         }
       };
 
-      try { finderRecognition.start(); } catch (e) { showMicBlockedExplanation(); }
+      try {
+        finderRecognition.start();
+      } catch (e) {
+        showMicBlockedExplanation();
+        stopAutoPageFinder(true);
+      }
     }
 
-    function stopAutoPageFinder() {
+    function stopAutoPageFinder(silent) {
       isFindingPage = false;
       clearTimeout(searchTimeout);
-      if (finderRecognition) { try { finderRecognition.stop(); } catch (e) {} }
+      if (finderRecognition) {
+        try { finderRecognition.onend = null; finderRecognition.stop(); } catch (e) {}
+        finderRecognition = null;
+      }
       const btn = document.getElementById('finderBtn');
       const lbl = document.getElementById('finderLabel');
       if (btn) btn.classList.remove('finding');
       if (lbl) lbl.textContent = 'Sayfayı Bul';
+      if (!silent) setAlert('Sayfa bulucu kapatıldı.', 'info');
     }
 
-    async function searchQuranAndJump(rawArabicText, preMatchedWords) {
-      const cleanQuery = normalizeArabic(rawArabicText, true);
-      const queryWords = cleanQuery.split(/\s+/).slice(-5).join(' ');
-      if (queryWords.length < 4) return false;
+    async function queryAlQuranSearch(phrase) {
+      const encoded = encodeURIComponent(phrase);
+      const url = 'https://api.alquran.cloud/v1/search/' + encoded + '/all/quran-simple-clean';
+      const res = await fetchWithTimeout(url, { method: 'GET' }, 8000);
+      if (!res.ok) return null;
+      const json = await res.json();
+      if (json && json.code === 200 && json.data && Array.isArray(json.data.matches) && json.data.matches.length > 0) {
+        return json.data.matches[0];
+      }
+      return null;
+    }
 
-      setAlert('🔍 Okuduğunuz ayet Kur\'an\'da taranıyor...', 'find');
-      try {
-        const res = await fetchWithTimeout('https://api.alquran.cloud/v1/search/' + encodeURIComponent(queryWords) + '/all/quran-simple-clean', {}, 8000);
-        const json = await res.json();
-        if (json.code === 200 && json.data && json.data.matches && json.data.matches.length > 0) {
-          const globalAyahNumber = json.data.matches[0].number;
-          const ayahRes = await fetchWithTimeout('https://api.alquran.cloud/v1/ayah/' + globalAyahNumber + '/quran-uthmani', {}, 8000);
-          const ayahJson = await ayahRes.json();
-          if (ayahJson.code === 200 && ayahJson.data && ayahJson.data.page && ayahJson.data.page !== currentPage) {
-            playBeep(520, 0.16);
-            await loadPage(ayahJson.data.page, true, globalAyahNumber, preMatchedWords || [], isAnyListening());
-            return true;
+    async function searchQuranAndJump(rawArabicText) {
+      const normalizedPhrase = normalizeForSearch(rawArabicText);
+      const tokens = normalizedPhrase.split(' ').filter(function(w) { return w.length >= 2; });
+      if (tokens.length < 2) return false;
+
+      setAlert('🔍 "' + tokens.slice(-4).join(' ') + '" ifadesi Kur\'an\'da aranıyor...', 'find');
+
+      const candidates = [];
+      if (tokens.length >= 4) candidates.push(tokens.slice(-4).join(' '));
+      if (tokens.length >= 3) candidates.push(tokens.slice(-3).join(' '));
+      candidates.push(tokens.slice(-2).join(' '));
+
+      for (let i = 0; i < candidates.length; i++) {
+        const q = candidates[i];
+        if (!q || q.length < 3) continue;
+        try {
+          const match = await queryAlQuranSearch(q);
+          if (match) {
+            let targetPage = match.page || null;
+            const globalAyahNum = match.number || null;
+
+            if (!targetPage && globalAyahNum) {
+              const ayahRes = await fetchWithTimeout('https://api.alquran.cloud/v1/ayah/' + globalAyahNum + '/quran-uthmani', { method: 'GET' }, 8000);
+              if (ayahRes.ok) {
+                const ayahJson = await ayahRes.json();
+                if (ayahJson && ayahJson.data && ayahJson.data.page) {
+                  targetPage = ayahJson.data.page;
+                }
+              }
+            }
+
+            if (targetPage) {
+              const pNum = parseInt(targetPage, 10);
+              const jNum = getJuzForPage(pNum);
+              playBeep(540, 0.16);
+              await loadPage(pNum, true, globalAyahNum, tokens, false);
+              setAlert('✓ Bulundu: Sayfa ' + pNum + ' • ' + jNum + '. Cüz (' + (match.surah && match.surah.englishName ? match.surah.englishName + ' ' : '') + 'Ayet ' + (match.numberInSurah || '') + ')', 'ok');
+              return true;
+            }
           }
-        }
-      } catch (err) {}
+        } catch (err) {}
+      }
+
+      setAlert('🔍 Henüz kesin eşleşme bulunamadı, ayeti okumaya devam edin...', 'find');
       return false;
     }
 
-    function changePage(delta) { loadPage(currentPage + delta, false, null, [], isAnyListening()); }
-    function goToJuz(juz) { loadPage(juzStartPages[juz - 1], false, null, [], isAnyListening()); }
+    function changePage(delta) {
+      const nextP = Math.max(1, Math.min(604, currentPage + (delta || 0)));
+      loadPage(nextP, false, null, [], isAnyListening());
+    }
+
+    function goToJuz(juz) {
+      const jNum = parseInt(juz, 10);
+      if (!isNaN(jNum) && jNum >= 1 && jNum <= 30) {
+        loadPage(juzStartPages[jNum - 1], false, null, [], isAnyListening());
+      }
+    }
+
+    function onPageInputChange(val) {
+      const pNum = parseInt(val, 10);
+      if (!isNaN(pNum) && pNum >= 1 && pNum <= 604) {
+        loadPage(pNum, false, null, [], isAnyListening());
+      }
+    }
 
     function setMode(mode) {
       currentMode = mode;
@@ -2494,8 +2623,10 @@
       if (autoNextPage && currentPage < 604 && !isTransitioningPage) {
         isTransitioningPage = true;
         playBeep(580, 0.14);
-        setAlert('Maşallah, Sayfa ' + currentPage + ' tamamlandı! Sayfa ' + (currentPage + 1) + '\'e geçiliyor...', 'ok');
-        setTimeout(function() { loadPage(currentPage + 1, false, null, [], isAnyListening()); }, 950);
+        const nextP = currentPage + 1;
+        const nextJ = getJuzForPage(nextP);
+        setAlert('Sayfa ' + currentPage + ' tamamlandı! Sıradaki: Sayfa ' + nextP + ' • ' + nextJ + '. Cüz...', 'ok');
+        setTimeout(function() { loadPage(nextP, false, null, [], isAnyListening()); }, 950);
       } else {
         setAlert('Maşallah, sayfa tamamlandı!', 'ok');
       }
@@ -2530,7 +2661,7 @@
     }
 
     function resetPage() {
-      stopRecitation();
+      stopRecitation(true);
       hideAiReport();
       wordsData.forEach(function(w) { w.hadError = false; });
       applyMode();
@@ -2579,6 +2710,7 @@
           i += 2;
           anyMatchedInPass = true;
           mismatchBuffer = [];
+          setAlert('✓ Takip ediliyor (' + target.ayahInSurah + '. Ayet)...', 'ok');
           continue;
         }
 
@@ -2593,6 +2725,7 @@
             i++;
             anyMatchedInPass = true;
             mismatchBuffer = [];
+            setAlert('✓ Takip ediliyor (' + nextTarget.ayahInSurah + '. Ayet)...', 'ok');
             continue;
           }
         }
@@ -2646,7 +2779,7 @@
             if (mismatchBuffer.length >= 3) {
               isAutoSwitchingPage = true;
               const phrase = mismatchBuffer.slice(-5).join(' ');
-              const jumped = await searchQuranAndJump(phrase, mismatchBuffer.slice(-5));
+              const jumped = await searchQuranAndJump(phrase);
               isAutoSwitchingPage = false;
               mismatchBuffer = [];
               if (jumped) return;
@@ -2669,10 +2802,10 @@
 
     function toggleMic() {
       if (checkEngine === 'gemini') {
-        if (isGeminiLiveActive) stopGeminiLiveEngine();
+        if (isGeminiLiveActive) stopGeminiLiveEngine(false);
         else startGeminiLiveEngine();
       } else {
-        if (isListeningBrowser) stopBrowserMicEngine();
+        if (isListeningBrowser) stopBrowserMicEngine(false);
         else startBrowserMicEngine();
       }
     }
@@ -2733,7 +2866,7 @@
       };
 
       recognition.onerror = function(e) {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) {
           stopBrowserMicEngine(true);
           resetMicButtonAppearance();
           clearAyahHighlights();
@@ -2763,15 +2896,14 @@
       if (env.insecureMobile) {
         const banner = document.getElementById('envBanner');
         document.getElementById('envBannerText').innerHTML = isIOS
-          ? '<strong>WhatsApp Dosya Görünümü:</strong> Yerel HTML dosyasında iPhone mikrofonu çalışmaz. Mikrofon için <strong>Netlify bağlantınızı Safari</strong> ile açın.'
-          : '<strong>WhatsApp Dosya Görünümü:</strong> Yerel HTML dosyasında Android mikrofonu çalışmaz. Mikrofon için <strong>Netlify bağlantınızı Chrome</strong> ile açın.';
+          ? '<strong>WhatsApp Dosya Görünümü:</strong> Yerel HTML dosyasında iPhone mikrofonu çalışmaz. Bağlantıyı <strong>Safari</strong> ile açın.'
+          : '<strong>WhatsApp Dosya Görünümü:</strong> Yerel HTML dosyasında Android mikrofonu çalışmaz. Bağlantıyı <strong>Chrome</strong> ile açın.';
         banner.classList.add('show');
       }
 
       let savedPage = 1;
       const p = safeGetItem('mushaf_last_page');
       const r = safeGetItem('mushaf_reciter');
-      const s = safeGetItem('mushaf_speed_idx');
       const m = safeGetItem('mushaf_mode');
       const a = safeGetItem('mushaf_auto_next');
       const f = safeGetItem('mushaf_font_size');
@@ -2797,10 +2929,6 @@
       const reciterSel = document.getElementById('reciterSelect');
       if (r && Array.from(reciterSel.options).some(function(opt) { return opt.value === r; })) reciterSel.value = r;
 
-      if (s !== null) {
-        const ps = parseInt(s, 10);
-        if (!isNaN(ps) && ps >= 0 && ps < speedLevels.length) currentSpeedIdx = ps;
-      }
       if (a !== null) autoNextPage = (a === '1');
       if (f !== null) {
         const pf = parseInt(f, 10);
