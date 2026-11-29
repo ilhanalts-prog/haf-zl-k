@@ -267,6 +267,29 @@
     }
     .page-num-input { width: 82px; text-align: center; flex-shrink: 0; }
 
+    .speed-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .speed-step-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      border: 1px solid rgba(180, 138, 62, 0.45);
+      background: var(--gold-light);
+      color: var(--emerald);
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .speed-step-btn:active { transform: scale(0.95); }
+
     .ai-config-card {
       background: var(--ai-soft);
       border: 1px solid rgba(79, 70, 229, 0.28);
@@ -723,6 +746,23 @@
       </div>
 
       <div class="drawer-section">
+        <span class="drawer-label">Tilavet Hızı (0.5x – 2.0x)</span>
+        <div class="speed-stepper">
+          <button type="button" class="speed-step-btn" onclick="stepPlaybackSpeed(-1)" title="0.25x Yavaşlat">−</button>
+          <select id="speedSelect" class="control-select" onchange="onSpeedSelectChange(this.value)" title="Tilavet Hızı">
+            <option value="0.5">Hız: 0.50x (Çok Yavaş)</option>
+            <option value="0.75">Hız: 0.75x (Yavaş)</option>
+            <option value="1" selected>Hız: 1.00x (Normal)</option>
+            <option value="1.25">Hız: 1.25x (Akıcı)</option>
+            <option value="1.5">Hız: 1.50x (Hızlı)</option>
+            <option value="1.75">Hız: 1.75x (Çok Hızlı)</option>
+            <option value="2">Hız: 2.00x (En Hızlı)</option>
+          </select>
+          <button type="button" class="speed-step-btn" onclick="stepPlaybackSpeed(1)" title="0.25x Hızlandır">+</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
         <span class="drawer-label">Otomatik Sayfa Geçişi & Tekrar</span>
         <div class="drawer-action-grid">
           <button class="drawer-btn auto-on" style="grid-column: span 2;" id="autoNextBtn" onclick="toggleAutoNextPage()">
@@ -926,6 +966,8 @@
     let ayahPlayStartTime = 0;
     let lastRevealedWordIdxInAyah = -1;
 
+    const speedLevels = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
+    let currentPlaybackSpeed = 1.0;
     let currentFontSize = 31;
 
     function isAnyListening() { return isListeningBrowser || isGeminiLiveActive; }
@@ -1002,12 +1044,47 @@
     function savePreferences() {
       safeSetItem('mushaf_last_page', currentPage);
       safeSetItem('mushaf_reciter', document.getElementById('reciterSelect').value);
+      safeSetItem('mushaf_playback_speed', currentPlaybackSpeed);
       safeSetItem('mushaf_mode', currentMode);
       safeSetItem('mushaf_engine', checkEngine);
       safeSetItem('mushaf_sensitivity', sensitivityMode);
       safeSetItem('mushaf_auto_next', autoNextPage ? '1' : '0');
       safeSetItem('mushaf_font_size', currentFontSize);
       safeSetItem('mushaf_gemini_model', document.getElementById('geminiModelSelect').value);
+    }
+
+    function applyPlaybackSpeedToAudio() {
+      try {
+        audioPlayer.defaultPlaybackRate = currentPlaybackSpeed;
+        audioPlayer.playbackRate = currentPlaybackSpeed;
+        if ('preservesPitch' in audioPlayer) audioPlayer.preservesPitch = true;
+        else if ('webkitPreservesPitch' in audioPlayer) audioPlayer.webkitPreservesPitch = true;
+        else if ('mozPreservesPitch' in audioPlayer) audioPlayer.mozPreservesPitch = true;
+      } catch (e) {}
+    }
+
+    function setPlaybackSpeed(rate, silentAlert) {
+      const parsed = parseFloat(rate);
+      const validRate = speedLevels.indexOf(parsed) !== -1 ? parsed : 1.0;
+      currentPlaybackSpeed = validRate;
+      const sel = document.getElementById('speedSelect');
+      if (sel) sel.value = String(validRate);
+      applyPlaybackSpeedToAudio();
+      savePreferences();
+      if (!silentAlert) {
+        setAlert('Tilavet hızı: ' + validRate.toFixed(2) + 'x', 'info');
+      }
+    }
+
+    function onSpeedSelectChange(val) {
+      setPlaybackSpeed(val, false);
+    }
+
+    function stepPlaybackSpeed(delta) {
+      let idx = speedLevels.indexOf(currentPlaybackSpeed);
+      if (idx === -1) idx = 2;
+      const nextIdx = Math.max(0, Math.min(speedLevels.length - 1, idx + delta));
+      setPlaybackSpeed(speedLevels[nextIdx], false);
     }
 
     function toggleKeyVisibility() {
@@ -2168,7 +2245,7 @@
       const btn = document.getElementById('audioBtn');
       btn.classList.add('audio-playing');
       document.getElementById('audioLabel').textContent = 'Durdur';
-      try { audioPlayer.playbackRate = 1.0; } catch (e) {}
+      applyPlaybackSpeedToAudio();
       playAyahSequenceStep();
     }
 
@@ -2179,7 +2256,7 @@
       if (!isNaN(audioPlayer.duration) && audioPlayer.duration > 0) {
         progress = Math.max(0, Math.min(1, audioPlayer.currentTime / audioPlayer.duration));
       } else {
-        const estTotalMs = Math.max(1800, currentAyahWords.length * 520);
+        const estTotalMs = Math.max(1800, (currentAyahWords.length * 520) / currentPlaybackSpeed);
         progress = Math.max(0, Math.min(0.95, (Date.now() - ayahPlayStartTime) / estTotalMs));
       }
 
@@ -2239,7 +2316,8 @@
       });
 
       const reciterLabel = getSelectedReciterLabel();
-      setAlert('🔊 ' + reciterLabel + ': ' + ayah.surah.name + ' (' + ayah.numberInSurah + '. Ayet)' + (loopSingleAyah ? ' [Tek Ayet Döngüsü]' : ''), 'ok');
+      const speedBadge = currentPlaybackSpeed !== 1.0 ? (' [' + currentPlaybackSpeed.toFixed(2) + 'x]') : '';
+      setAlert('🔊 ' + reciterLabel + ': ' + ayah.surah.name + ' (' + ayah.numberInSurah + '. Ayet)' + speedBadge + (loopSingleAyah ? ' [Tek Ayet Döngüsü]' : ''), 'ok');
 
       if (currentAyahWords.length > 0) {
         revealSingleReciterWord(currentAyahWords[0]);
@@ -2257,7 +2335,7 @@
           triedBackup = true;
           ayahPlayStartTime = Date.now();
           audioPlayer.src = backupUrl;
-          try { audioPlayer.playbackRate = 1.0; } catch (e) {}
+          applyPlaybackSpeedToAudio();
           audioPlayer.play().catch(function() { stopRecitation(true); });
         } else {
           setAlert('Kari ses dosyasına ulaşılamadı. Başka bir kari seçip tekrar deneyin.', 'err');
@@ -2276,7 +2354,7 @@
             lastRevealedWordIdxInAyah = 0;
           }
           audioPlayer.currentTime = 0;
-          try { audioPlayer.playbackRate = 1.0; } catch (e) {}
+          applyPlaybackSpeedToAudio();
           audioPlayer.play().catch(function(){});
         } else {
           currentAudioAyahIdx++;
@@ -2286,15 +2364,19 @@
 
       audioPlayer.pause();
       audioPlayer.src = primaryUrl;
-      try { audioPlayer.playbackRate = 1.0; } catch (e) {}
+      applyPlaybackSpeedToAudio();
       audioPlayer.load();
-      audioPlayer.play().catch(function() {
+      audioPlayer.play().then(function() {
+        applyPlaybackSpeedToAudio();
+      }).catch(function() {
         if (!triedBackup && isPlayingAudio) {
           triedBackup = true;
           ayahPlayStartTime = Date.now();
           audioPlayer.src = backupUrl;
-          try { audioPlayer.playbackRate = 1.0; } catch (e) {}
-          audioPlayer.play().catch(function() {
+          applyPlaybackSpeedToAudio();
+          audioPlayer.play().then(function() {
+            applyPlaybackSpeedToAudio();
+          }).catch(function() {
             stopRecitation(true);
             setAlert('Otomatik ses başlatma tarayıcı tarafından bekletildi; "Dinle" butonuna dokunun.', 'warn');
           });
@@ -2870,6 +2952,7 @@
       let savedPage = 1;
       const p = safeGetItem('mushaf_last_page');
       const r = safeGetItem('mushaf_reciter');
+      const sp = safeGetItem('mushaf_playback_speed');
       const m = safeGetItem('mushaf_mode');
       const a = safeGetItem('mushaf_auto_next');
       const f = safeGetItem('mushaf_font_size');
@@ -2894,6 +2977,12 @@
 
       const reciterSel = document.getElementById('reciterSelect');
       if (r && Array.from(reciterSel.options).some(function(opt) { return opt.value === r; })) reciterSel.value = r;
+
+      if (sp !== null) {
+        setPlaybackSpeed(sp, true);
+      } else {
+        setPlaybackSpeed(1.0, true);
+      }
 
       if (a !== null) autoNextPage = (a === '1');
       if (f !== null) {
