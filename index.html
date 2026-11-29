@@ -332,7 +332,6 @@
     .drawer-btn.ai-save-btn:hover { background: #4338ca; }
     .drawer-btn.loop-on { background: var(--skip-bg); color: var(--skip); border-color: #f59e0b; }
     .drawer-btn.auto-on { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald); font-weight: 700; }
-    .drawer-btn.speed-btn { background: var(--gold-light); color: var(--emerald); border-color: rgba(180, 138, 62, 0.45); font-weight: 700; }
 
     .status-strip {
       width: calc(100% - 20px);
@@ -643,7 +642,6 @@
 </head>
 <body>
 
-  <!-- Soldan Açılan Ayarlar Çekmecesi -->
   <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
   <aside class="side-drawer" id="sideDrawer" aria-label="Ayarlar ve Kontroller">
     <div class="drawer-header">
@@ -725,12 +723,9 @@
       </div>
 
       <div class="drawer-section">
-        <span class="drawer-label">Tilavet Hızı & Otomatik Geçiş</span>
+        <span class="drawer-label">Otomatik Sayfa Geçişi & Tekrar</span>
         <div class="drawer-action-grid">
-          <button class="drawer-btn speed-btn" id="speedBtn" onclick="cyclePlaybackSpeed()">
-            <span>⚡</span><span id="speedLabel">Hız: 1.0x (Temiz)</span>
-          </button>
-          <button class="drawer-btn auto-on" id="autoNextBtn" onclick="toggleAutoNextPage()">
+          <button class="drawer-btn auto-on" style="grid-column: span 2;" id="autoNextBtn" onclick="toggleAutoNextPage()">
             <span>⏭️</span><span id="autoNextLabel">Oto-Geçiş: Açık</span>
           </button>
           <button class="drawer-btn" style="grid-column: span 2;" id="loopBtn" onclick="toggleSingleLoop()">
@@ -758,7 +753,6 @@
     </div>
   </aside>
 
-  <!-- Üst Navigasyon -->
   <header class="header-bar">
     <div class="header-inner">
       <div class="header-left-group">
@@ -787,7 +781,6 @@
     <button class="env-banner-close" onclick="document.getElementById('envBanner').classList.remove('show')" aria-label="Kapat">✕</button>
   </div>
 
-  <!-- Durum ve İlerleme Şeridi -->
   <div class="status-strip info" id="alertBar">
     <span id="statusText">Sayfa 1 • 1. Cüz — Hazırlanıyor...</span>
     <div class="status-right">
@@ -798,7 +791,6 @@
     </div>
   </div>
 
-  <!-- Mushaf Sayfa Gövdesi -->
   <main class="mushaf-container">
     <div class="mushaf-sheet" id="mushafSheet">
       <div class="mushaf-inner-border">
@@ -815,7 +807,6 @@
       </div>
     </div>
 
-    <!-- Anlık Hareke & İrab Düzeltme Kartı -->
     <section class="ai-report-card" id="aiReportCard" aria-live="polite">
       <div class="ai-report-head">
         <span id="aiReportTitle">🧠 Anlık Hareke & İrab Kontrolü</span>
@@ -827,7 +818,6 @@
     <div class="transcript-bar" id="transcriptBox">AI Durumu: Hazır.</div>
   </main>
 
-  <!-- Alt Kontrol Paneli -->
   <nav class="bottom-dock">
     <div class="dock-inner">
       <button class="dock-btn mic-primary ai-mode" id="micBtn" onclick="toggleMic()">
@@ -840,7 +830,7 @@
       <button class="dock-btn finder-btn" id="finderBtn" onclick="toggleAutoPageFinder()">
         <span>🔍</span><span id="finderLabel">Sayfayı Bul</span>
       </button>
-      <button class="dock-btn" id="audioBtn" onclick="toggleFullPageRecitation()">
+      <button class="dock-btn" id="audioBtn" onclick="toggleRecitation()">
         <span>🔊</span><span id="audioLabel">Dinle</span>
       </button>
     </div>
@@ -936,8 +926,6 @@
     let ayahPlayStartTime = 0;
     let lastRevealedWordIdxInAyah = -1;
 
-    const speedLevels = [0.75, 0.9, 1.0, 1.25, 1.5];
-    let currentSpeedIdx = 2;
     let currentFontSize = 31;
 
     function isAnyListening() { return isListeningBrowser || isGeminiLiveActive; }
@@ -1014,7 +1002,6 @@
     function savePreferences() {
       safeSetItem('mushaf_last_page', currentPage);
       safeSetItem('mushaf_reciter', document.getElementById('reciterSelect').value);
-      safeSetItem('mushaf_speed_idx', currentSpeedIdx);
       safeSetItem('mushaf_mode', currentMode);
       safeSetItem('mushaf_engine', checkEngine);
       safeSetItem('mushaf_sensitivity', sensitivityMode);
@@ -1069,7 +1056,7 @@
       }
       const k = getSavedGeminiKey();
       if (k) {
-        el.textContent = '✓ API anahtarı kayıtlı. Emin olmak için "Kaydet & Modelleri Test Et"e basın.';
+        el.textContent = '✓ API anahtarı kayıtlı.';
         el.className = 'ai-key-status';
       } else {
         el.textContent = 'Henüz API anahtarı girilmedi.';
@@ -1237,18 +1224,6 @@
       const lbl = document.getElementById('autoNextLabel');
       btn.classList.toggle('auto-on', autoNextPage);
       lbl.textContent = autoNextPage ? 'Oto-Geçiş: Açık' : 'Oto-Geçiş: Kapalı';
-    }
-
-    function applyAudioSpeed() {
-      currentSpeedIdx = 2;
-      try { audioPlayer.playbackRate = 1.0; } catch (e) {}
-      document.getElementById('speedLabel').textContent = 'Hız: 1.0x (Temiz)';
-    }
-
-    function cyclePlaybackSpeed() {
-      applyAudioSpeed();
-      savePreferences();
-      setAlert('Ses kalitesinin bozulmaması için tilavet hızı 1.0x (doğal kari sesi) olarak sabitlendi.', 'info');
     }
 
     function hideAiReport() { document.getElementById('aiReportCard').classList.remove('show'); }
@@ -1729,7 +1704,6 @@
       if (currentMode === 'open' && showGreenInOpen) wObj.el.classList.add('open-verified');
     }
 
-    // Kari okurken kelime kelime sırayla kapalı kelimeleri açar ve okunan kelimeyi vurgular
     function revealSingleReciterWord(wObj) {
       if (!wObj) return;
       wObj.verified = true;
@@ -1762,8 +1736,6 @@
         setAlert(ayahInSurah + '. ayet açıldı.', 'info');
       }
     }
-
-    // ==================== CANLI OTOMATİK GEMINI HAREKE & İRAB MOTORU ====================
 
     function pickSupportedAudioMime() {
       if (typeof MediaRecorder === 'undefined') return '';
@@ -2160,8 +2132,6 @@
       }
     }
 
-    // ==================== KELİME-KELİME AÇILAN SESLİ TİLAVET ====================
-
     function pad3(n) {
       let s = String(n);
       while (s.length < 3) s = '0' + s;
@@ -2180,17 +2150,13 @@
       return parts.length > 1 ? parts[1].trim() : opt.text;
     }
 
-    function toggleFullPageRecitation() {
+    function toggleRecitation() {
       if (isPlayingAudio) stopRecitation(false);
-      else startFullPageRecitation();
+      else startRecitationFromAyah(0);
     }
 
-    function startFullPageRecitation() {
-      startRecitationFromAyah(0);
-    }
-
-    function startRecitationFromAyah(ayahIdx) {
-      stopAllAudioAndMic();
+    function startRecitationFromAyah(ayahIdx, continueAfterPageLoad) {
+      if (!continueAfterPageLoad) stopAllAudioAndMic();
       if (!pageAyahs || pageAyahs.length === 0) {
         setAlert('Sayfa ayetleri henüz yüklenmedi.', 'warn');
         return;
@@ -2202,7 +2168,7 @@
       const btn = document.getElementById('audioBtn');
       btn.classList.add('audio-playing');
       document.getElementById('audioLabel').textContent = 'Durdur';
-      applyAudioSpeed();
+      try { audioPlayer.playbackRate = 1.0; } catch (e) {}
       playAyahSequenceStep();
     }
 
@@ -2213,7 +2179,6 @@
       if (!isNaN(audioPlayer.duration) && audioPlayer.duration > 0) {
         progress = Math.max(0, Math.min(1, audioPlayer.currentTime / audioPlayer.duration));
       } else {
-        // Duration henüz bilinmiyorsa kelime uzunluklarına göre tahmini akış
         const estTotalMs = Math.max(1800, currentAyahWords.length * 520);
         progress = Math.max(0, Math.min(0.95, (Date.now() - ayahPlayStartTime) / estTotalMs));
       }
@@ -2245,9 +2210,10 @@
 
       if (currentAudioAyahIdx >= pageAyahs.length) {
         if (autoNextPage && !loopSingleAyah && currentPage < 604) {
-          setAlert('Sayfa ' + currentPage + ' bitti, Sayfa ' + (currentPage + 1) + '\'e geçiliyor...', 'ok');
-          loadPage(currentPage + 1, false, null, [], false).then(function() {
-            if (isPlayingAudio) startFullPageRecitation();
+          const nextP = currentPage + 1;
+          setAlert('Sayfa ' + currentPage + ' bitti, Sayfa ' + nextP + '\'e geçiliyor...', 'ok');
+          loadPage(nextP, false, null, [], false).then(function() {
+            startRecitationFromAyah(0, true);
           });
           return;
         }
@@ -2275,7 +2241,6 @@
       const reciterLabel = getSelectedReciterLabel();
       setAlert('🔊 ' + reciterLabel + ': ' + ayah.surah.name + ' (' + ayah.numberInSurah + '. Ayet)' + (loopSingleAyah ? ' [Tek Ayet Döngüsü]' : ''), 'ok');
 
-      // İlk kelimeyi hemen açarak okuma akışını başlat
       if (currentAyahWords.length > 0) {
         revealSingleReciterWord(currentAyahWords[0]);
         lastRevealedWordIdxInAyah = 0;
@@ -2329,7 +2294,10 @@
           ayahPlayStartTime = Date.now();
           audioPlayer.src = backupUrl;
           try { audioPlayer.playbackRate = 1.0; } catch (e) {}
-          audioPlayer.play().catch(function(){});
+          audioPlayer.play().catch(function() {
+            stopRecitation(true);
+            setAlert('Otomatik ses başlatma tarayıcı tarafından bekletildi; "Dinle" butonuna dokunun.', 'warn');
+          });
         }
       });
     }
@@ -2371,8 +2339,6 @@
         );
       }
     }
-
-    // ==================== SAYFA BULUCU (OKUNAN AYETTEN İLGİLİ SAYFAYA GİT) ====================
 
     function toggleAutoPageFinder() {
       const btn = document.getElementById('finderBtn');
@@ -2952,7 +2918,6 @@
       updateGeminiKeyStatusUI();
       updateEngineUI();
       updateAutoNextUI();
-      applyAudioSpeed();
       loadPage(savedPage);
     })();
   </script>
